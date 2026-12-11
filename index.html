@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>StudyTrack Pro</title>
+<style>
+  :root{--bg:#05070c;--card:#101522;--card2:#182032;--pri:#3b66f5;--grn:#10b981;--amb:#f59e0b;--red:#ef4444;--txt:#f8fafc;--mut:#94a3b8}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--txt);padding-bottom:84px;font-size:15px}
+  i[data-i]{font-style:normal}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);position:sticky;top:0;z-index:20;border-bottom:1px solid #1e293b;gap:6px}
+  .pill{background:var(--pri);color:#fff;border:none;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px}
+  .pts{background:rgba(245,158,11,.18);border:1px solid var(--amb);color:#fbbf24;padding:6px 10px;border-radius:11px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+  .pg{display:none;padding:12px 14px}.pg.act{display:block}
+  .cd{background:var(--card);border-radius:16px;padding:14px;margin-bottom:11px;border:1px solid #1e293b}
+  .btn{background:var(--pri);color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:700;width:100%;cursor:pointer}
+  .out{background:var(--card2);color:var(--txt);border:1px solid #334155}
+  .qbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px}
+  .qbtn{background:var(--card);border:1px solid #263248;color:#fff;padding:10px 4px;border-radius:13px;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+  .qbtn span{font-size:18px}
+  .row{display:flex;align-items:center;gap:10px;padding:11px;background:var(--card2);border-radius:12px;margin-top:8px}
+  .rev{display:flex;align-items:center;gap:9px;padding:10px;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);border-radius:12px;margin-top:7px;font-size:13px}
+  .ovd{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.55)}
+  .chk{width:23px;height:23px;accent-color:var(--grn);flex-shrink:0}
+  .dn{text-decoration:line-through;color:var(--mut)}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:#0b0f1a;display:flex;justify-content:space-around;padding:8px 2px;border-top:1px solid #1e293b;z-index:30}
+  .nav button{background:none;border:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .nav button.act{color:var(--pri);font-weight:700}.nav span{font-size:20px}
+  .mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;padding:16px}.mod.open{display:flex;flex-direction:column;justify-content:center}
+  .mbox{background:var(--card);border-radius:16px;padding:16px;border:1px solid #334155;max-height:86vh;overflow-y:auto}
+  #aiMod{padding:0;background:var(--bg)}
+  #aiMod .mbox{width:100%;height:100%;max-height:100vh;border-radius:0;border:none;display:flex;flex-direction:column;padding:12px}
+  #aiMod #chatBox{flex:1;height:auto}
+  input,textarea,select{width:100%;padding:11px;border-radius:11px;border:1px solid #334155;background:var(--bg);color:#fff;font-size:14px;margin:4px 0 9px}
+  .fab{position:fixed;right:14px;bottom:76px;background:linear-gradient(135deg,#3b66f5,#8b5cf6);color:#fff;border:none;width:54px;height:54px;border-radius:50%;font-size:24px;z-index:25;box-shadow:0 4px 16px rgba(59,102,245,.55)}
+  .cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;background:var(--card2);padding:9px;border-radius:11px}
+  .cfg label{font-size:11px;color:var(--mut)}.cfg input{margin:2px 0 0;padding:7px}
+  .prow{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}.pbtn{flex:1;background:var(--bg);border:1px solid #334155;color:var(--txt);padding:7px 4px;border-radius:9px;font-size:12px;min-width:44px}
+  .bdg{font-size:10px;padding:2px 6px;border-radius:6px;background:var(--amb);color:#000;font-weight:700}
+  .ggrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:7px;text-align:center}
+  .gcell{aspect-ratio:1;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid transparent}
+  .gtod{border-color:var(--pri)}.gorg{background:rgba(245,158,11,.22);border-color:var(--amb);color:#fbbf24}.ggrn{background:rgba(16,185,129,.22);border-color:var(--grn);color:#34d399}.gred{background:rgba(239,68,68,.22);border-color:var(--red);color:#fca5a5}
+  .pbar{height:8px;background:#1e293b;border-radius:8px;overflow:hidden;margin-top:5px}.pfill{height:100%;background:linear-gradient(90deg,var(--pri),var(--grn));width:0%;transition:width .3s}
+  .alrt{background:rgba(245,158,11,.13);border:1px solid var(--amb);border-radius:14px;padding:12px;margin-bottom:11px}
+  .lnk{display:block;background:#1e293b;color:#60a5fa;text-decoration:none;padding:9px;border-radius:10px;text-align:center;font-weight:700;margin:6px 0;border:1px solid var(--pri);font-size:13px}
+  .lb-me{background:rgba(59,102,245,.22);border:1px solid var(--pri)}
+  .lb-top{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <button class="pill" onclick="openSubMod()">📚 <span id="curSubName">Computer Science (CU)</span> ▾</button>
+  <div style="display:flex;gap:9px;align-items:center">
+    <div class="pts" onclick="openLB()">🏆 <span id="ptsTxt">0</span></div>
+    <span style="font-size:19px;cursor:pointer" onclick="openSrch()">🔍</span>
+    <span style="font-size:19px;cursor:pointer" onclick="openStats()">📊</span>
+    <span style="font-size:19px;cursor:pointer" onclick="openSet()">⚙️</span>
+  </div>
+</div>
+
+<div id="tab-sub" class="pg act">
+  <div id="homeRevBanner" class="alrt" style="display:none"></div>
+  <div class="qbar">
+    <button class="qbtn" onclick="openMod('tplMod')"><span>➕</span><i data-i="qSubject">Subject</i></button>
+    <button class="qbtn" onclick="goTab('notes')"><span>📝</span><i data-i="qNote">Note</i></button>
+    <button class="qbtn" onclick="openMod('cardMod')"><span>🃏</span><i data-i="qCard">Card</i></button>
+    <button class="qbtn" style="border-color:var(--pri)" onclick="openMod('aiMod')"><span>📷</span><i data-i="qPhoto">Photo AI</i></button>
+  </div>
+  <div class="cd" style="padding:11px 14px">
+    <div style="display:flex;justify-content:space-between;font-size:12px">
+      <span><i data-i="todayGoal">🎯 Today's Goal:</i> <b id="todayMinTxt">0m</b> / <b id="goalMinTxt">180m</b></span>
+      <span id="examMiniTxt" style="color:#60a5fa;font-weight:700"></span>
+    </div>
+    <div class="pbar"><div class="pfill" id="goalBar"></div></div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:9px;align-items:center">
+    <button class="pill" id="fAll" data-i="fAll" onclick="setFilt('all')">All</button>
+    <button class="pill" style="background:var(--card2)" id="fDue" data-i="fDue" onclick="setFilt('due')">Due</button>
+    <button class="pill" style="background:var(--card2)" id="fWeak" data-i="fWeak" onclick="setFilt('weak')">⚠️ Weak</button>
+    <div style="margin-left:auto;font-size:12px;color:var(--mut)"><i data-i="done">Done:</i> <b id="pctTxt" style="color:#fff">0%</b></div>
+  </div>
+  <div class="cd">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <h3 id="dashTitle" style="font-size:16px">Computer Science (CU)</h3>
+          <span id="pomoBadge" class="bdg" style="background:var(--pri);color:#fff">Study R1</span>
+        </div>
+        <div id="timerDisp" style="font-size:28px;font-weight:800;color:var(--grn)">00:00:00</div>
+        <div id="goalTxt" style="font-size:11px;color:var(--mut)">Session: 0m / 25m • Alarm: 25m</div>
+      </div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <button id="noiseBtn" onclick="togNoise()" style="width:36px;height:36px;border-radius:50%;border:1px solid #334155;background:var(--card2);color:#fff;font-size:15px" title="Rain Sound">🌧️</button>
+        <button onclick="rstTimer()" style="width:36px;height:36px;border-radius:50%;border:1px solid #334155;background:var(--card2);color:#fff;font-size:15px">↺</button>
+        <button id="playBtn" onclick="togTimer()" style="width:50px;height:50px;border-radius:50%;border:none;background:var(--grn);color:#fff;font-size:20px">▶</button>
+      </div>
+    </div>
+    <div class="cfg">
+      <div><label data-i="lTarget">Target (Min):</label><input type="number" id="tMinInp" value="25" onchange="updCfg()"></div>
+      <div><label data-i="lAlarm">Alarm After (Min):</label><input type="number" id="aMinInp" value="25" onchange="updCfg()"></div>
+    </div>
+    <div class="prow">
+      <button class="pbtn" data-i="pCycle" onclick="setPre(25,25,true)">🍅 25/5 Cycle</button>
+      <button class="pbtn" onclick="setPre(45,45,false)">45m</button>
+      <button class="pbtn" onclick="setPre(60,30,false)">1h (30m)</button>
+      <button class="pbtn" data-i="pMock" onclick="setPre(180,180,false)">📝 3h Mock</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px">
+      <input type="text" id="newTopInp" data-ip="phTop" placeholder="New subtopic (+5 pts)..." style="margin:0">
+      <button class="btn" style="width:auto;padding:0 14px" onclick="addTop()">+</button>
+    </div>
+    <div id="topList"></div>
+  </div>
+  <button class="btn" data-i="addSubTpl" onclick="openMod('tplMod')">+ Add Subject / Syllabus Template</button>
+</div>
+<div id="tab-cal" class="pg">
+  <div class="cd" style="display:flex;justify-content:space-between;align-items:center">
+    <div><b style="font-size:17px" id="calDateTxt">2026-12-04</b><div style="color:var(--mut);font-size:11px" data-i="calSub">Routine, Exams & Assignments</div></div>
+    <input type="date" id="datePick" style="width:auto;margin:0" onchange="chgDate(this.value)">
+  </div>
+  <div class="cd">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b data-i="examsT">🎓 Exams & Deadlines</b>
+      <button class="pill" style="padding:4px 9px;font-size:11px" data-i="bAdd" onclick="openMod('exmMod')">+ Add</button>
+    </div>
+    <div id="examList"></div>
+  </div>
+  <div class="cd">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b data-i="revDueT">🔁 Revisions Due (+3 pts)</b>
+      <button class="pill" style="padding:4px 9px;font-size:11px;background:var(--amb);color:#000" data-i="bLog" onclick="openMod('revMod')">+ Log</button>
+    </div>
+    <div id="calRevList"></div>
+  </div>
+  <div class="cd">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <b data-i="slotsT">⏰ Daily Routine Slots</b>
+      <button class="pill" style="padding:4px 9px;font-size:11px" data-i="bSlot" onclick="openSlotMod(-1)">+ Slot</button>
+    </div>
+    <div id="timeList"></div>
+  </div>
+</div>
+
+<div id="tab-notes" class="pg">
+  <div class="cd">
+    <h3 style="margin-bottom:5px;font-size:16px"><i data-i="notesT">📝 Notes & Formula Bank</i> (<span id="noteTitle">Computer Science (CU)</span>)</h3>
+    <select id="noteType" style="padding:8px;font-size:13px"><option value="note" data-i="noteReg">📄 Regular Note</option><option value="formula" data-i="noteForm">📐 Formula / Cheat Sheet</option></select>
+    <textarea id="noteInp" rows="3" data-ip="phNote" placeholder="Write formulas, C syntax, or key points..."></textarea>
+    <button class="btn" data-i="bSaveEntry" onclick="saveNote()">Save Entry</button>
+  </div>
+  <div id="noteList"></div>
+</div>
+
+<div id="tab-cards" class="pg">
+  <div class="cd" style="text-align:center">
+    <div style="color:var(--mut);font-size:12px" data-i="deckT">Flashcard Deck</div>
+    <div style="font-size:32px;font-weight:800;margin:6px 0" id="cardCnt">0</div>
+    <div style="display:flex;justify-content:space-around;background:var(--card2);padding:9px;border-radius:11px;margin-bottom:10px">
+      <div><b id="dueCnt" style="color:var(--pri);font-size:16px">0</b><br><span style="font-size:11px;color:var(--mut)" data-i="cDue">Due</span></div>
+      <div><b id="revCnt" style="color:var(--grn);font-size:16px">0</b><br><span style="font-size:11px;color:var(--mut)" data-i="cRev">Revised</span></div>
+    </div>
+    <button class="btn" data-i="bStudy" onclick="startCards()">Study Cards</button>
+    <button class="btn out" style="margin-top:7px" data-i="bAddCard" onclick="openMod('cardMod')">+ Add Card</button>
+  </div>
+  <div id="studyBox" class="cd" style="display:none;text-align:center"></div>
+  <div id="cardList"></div>
+</div>
+
+<div id="tab-gcal" class="pg">
+  <div class="cd">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <div><h3 style="font-size:16px" data-i="gcalT">📆 Spaced Revision Calendar</h3><div style="font-size:11px;color:var(--mut)" id="gcalMon">December 2026</div></div>
+      <div style="display:flex;gap:5px"><button class="pbtn" onclick="shiftMon(-1)">◀</button><button class="pbtn" onclick="shiftMon(1)">▶</button></div>
+    </div>
+    <div style="display:flex;gap:8px;font-size:11px;margin-bottom:5px"><span data-i="lgOvd">🔴 Overdue</span><span data-i="lgDue">🟠 Due</span><span data-i="lgDone">🟢 Done</span><span data-i="lgTod">🔵 Today</span></div>
+    <div class="ggrid" id="gcalGrid"></div>
+    <button class="btn" style="margin-top:9px;background:var(--amb);color:#000;font-weight:800" data-i="bLogStudy" onclick="openMod('revMod')">+ Log Study (Day +1, +3, +7, +14, +30)</button>
+  </div>
+  <div class="cd">
+    <b style="display:block;margin-bottom:5px;font-size:14px"><i data-i="selT">Selected:</i> <span id="gcalSel" style="color:var(--amb)">2026-12-04</span></b>
+    <div id="gcalDayList"></div>
+  </div>
+</div>
+
+<button class="fab" onclick="openMod('aiMod')">🤖</button>
+
+<div class="nav">
+  <button id="nb-cal" onclick="swTab('cal',this)"><span>📅</span><i data-i="nPlan">Plan</i></button>
+  <button id="nb-sub" class="act" onclick="swTab('sub',this)"><span>⊞</span><i data-i="nSub">Subjects</i></button>
+  <button id="nb-notes" onclick="swTab('notes',this)"><span>📝</span><i data-i="nNotes">Notes</i></button>
+  <button id="nb-cards" onclick="swTab('cards',this)"><span>🗂️</span><i data-i="nCards">Cards</i></button>
+  <button id="nb-gcal" onclick="swTab('gcal',this)"><span>📆</span><i data-i="nCal">Calendar</i></button>
+</div>
+
+<div id="adMod" class="mod"><div class="mbox" style="text-align:center;max-width:340px;margin:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:11px;color:var(--mut)">Sponsored</span><span id="adTimerTxt" style="font-size:12px;color:var(--amb);font-weight:800">10s</span><button id="adCloseBtn" onclick="closeMod('adMod')" style="display:none;background:var(--red);color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:800;cursor:pointer">✕</button></div><div id="adMsg" style="display:none;font-size:12px;color:var(--amb);font-weight:700;margin-bottom:8px"></div><div id="adSlotBox" style="min-height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div><button id="adCancelBtn" class="btn out" style="display:none;margin-top:8px" data-i="bCancel" onclick="cancelRevDel()">Cancel</button></div></div>
+<div id="onbMod" class="mod"><div class="mbox" style="text-align:center"><div style="font-size:34px;margin-bottom:4px">🎓</div><h3 data-i="onbT">Welcome to StudyTrack Pro!</h3><div style="font-size:12px;color:var(--mut);margin-bottom:10px" data-i="onbSub">Setup your profile for the Top 100 Leaderboard</div><input type="text" id="obName" data-ip="phName" placeholder="Enter your Full Name..."><select id="obClsSel" onchange="togCustCls()"><option value="Class 10">Class 10</option><option value="Class 12 / HS">Class 12 / HS</option><option value="B.Sc Sem-1 (CU)" selected>B.Sc Sem-1 (CU)</option><option value="B.Sc Sem-2 / 3">B.Sc Sem-2 / 3</option><option value="JEE / NEET Prep">JEE / NEET Prep</option><option value="other" data-i="optOther">Other (Type Custom)...</option></select><input type="text" id="obClsCust" data-ip="phClsCust" placeholder="Type Class or Semester..." style="display:none"><button class="btn" style="background:var(--grn)" data-i="bStart" onclick="saveOnb()">Start Studying 🚀</button></div></div>
+<div id="lbMod" class="mod"><div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 data-i="lbT">🏆 Top 100 Leaderboard</h3><button class="pbtn" style="flex:none;padding:5px 9px" data-i="bSync" onclick="syncLB(true)">🔄 Sync</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><input type="text" id="lbNameInp" data-ip="phLbName" placeholder="Your Name..." style="margin:0"><input type="text" id="lbClsInp" data-ip="phLbCls" placeholder="Class / Sem..." style="margin:0"></div><button class="btn" style="margin:6px 0 8px;padding:8px" data-i="bUpdProf" onclick="saveLBProf()">Update Profile</button><div id="myRankBox" style="font-size:12px;color:var(--amb);font-weight:700;margin-bottom:7px">Your Rank: Loading...</div><div id="lbList" style="max-height:260px;overflow-y:auto"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('lbMod')">Close</button></div></div>
+<div id="revSesMod" class="mod"><div class="mbox" style="text-align:center"><div style="font-size:12px;color:var(--amb);font-weight:700" id="rsProg">Revision 1 / 1</div><h3 id="rsTopic" style="margin:12px 0;font-size:19px">Topic</h3><div id="rsSub" style="color:var(--mut);font-size:13px;margin-bottom:14px">Subject</div><div style="display:flex;gap:6px"><button class="btn" style="background:var(--red)" data-i="bAgain" onclick="rateRev('again')">Again (+1d)</button><button class="btn" style="background:var(--amb);color:#000" data-i="bGood" onclick="rateRev('good')">Good ✓</button><button class="btn" style="background:var(--grn)" data-i="bEasy" onclick="rateRev('easy')">Easy (+7d)</button></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('revSesMod')">Close</button></div></div>
+<div id="subMod" class="mod"><div class="mbox"><h3 data-i="subT">Switch / Delete Subject</h3><div id="subList" style="margin:9px 0"></div><button class="btn out" data-i="bClose" onclick="closeMod('subMod')">Close</button></div></div>
+<div id="tplMod" class="mod"><div class="mbox"><h3 data-i="tplT">Add Subject / Template</h3><input type="text" id="custSubInp" data-ip="phCust" placeholder="Custom subject name..."><button class="btn" data-i="bCreate" onclick="addCustSub()">Create Subject</button><div style="margin:9px 0 5px;color:var(--mut);font-size:12px" data-i="tplHint">1-Tap CU Templates:</div><div id="tplList"></div><button class="btn out" style="margin-top:7px" data-i="bClose" onclick="closeMod('tplMod')">Close</button></div></div>
+<div id="exmMod" class="mod"><div class="mbox"><h3 data-i="exmT">Add Exam / Assignment</h3><input type="text" id="exmName" data-ip="phExm" placeholder="e.g. CU Sem-1 Math / C Practical"><input type="date" id="exmDate"><button class="btn" data-i="bSaveDl" onclick="saveExam()">Save Deadline</button><button class="btn out" style="margin-top:7px" data-i="bCancel" onclick="closeMod('exmMod')">Cancel</button></div></div>
+<div id="slotMod" class="mod"><div class="mbox"><h3 data-i="slotT">Study Slot</h3><input type="time" id="slotTime" value="18:00"><select id="slotSub"></select><input type="text" id="slotTask" data-ip="phSlot" placeholder="Task / Topic..."><button class="btn" data-i="bSaveSlot" onclick="saveSlot()">Save Slot</button><button class="btn out" style="margin-top:7px" data-i="bCancel" onclick="closeMod('slotMod')">Cancel</button></div></div>
+<div id="revMod" class="mod"><div class="mbox"><h3 data-i="revT">🟠 Log Study & Revisions</h3><input type="text" id="revInp" data-ip="phRev" placeholder="Topic studied today..."><label style="font-size:12px;color:var(--mut)"><input type="checkbox" id="revHard" style="width:auto;margin-right:6px"><i data-i="lHard">Hard/Weak Topic (Extra Day +2 & +5)</i></label><button class="btn" style="background:var(--amb);color:#000" data-i="bSaveSch" onclick="addManRev()">Save & Schedule</button><button class="btn out" style="margin-top:7px" data-i="bCancel" onclick="closeMod('revMod')">Cancel</button></div></div>
+<div id="statsMod" class="mod"><div class="mbox"><h3 data-i="statT">📊 Weekly Study & Stats</h3><div id="svgChart" style="margin:10px 0"></div><div id="subTimeList" style="font-size:13px;margin-bottom:8px"></div><div id="badgeBox" style="font-size:12px;color:var(--amb);margin-bottom:8px"></div><button class="btn out" data-i="bClose" onclick="closeMod('statsMod')">Close</button></div></div>
+<div id="srchMod" class="mod"><div class="mbox"><h3 data-i="srchT">🔍 Global Search</h3><input type="text" id="srchInp" data-ip="phSrch" placeholder="Search subtopics, notes, formulas, cards..." oninput="runSearch()"><div id="srchRes" style="max-height:240px;overflow-y:auto;font-size:13px"></div><button class="btn out" style="margin-top:7px" data-i="bClose" onclick="closeMod('srchMod')">Close</button></div></div>
+<div id="cardMod" class="mod"><div class="mbox"><h3 data-i="newCardT">New Flashcard</h3><input type="text" id="cQ" data-ip="phQ" placeholder="Question..."><input type="text" id="cA" data-ip="phA" placeholder="Answer..."><button class="btn" data-i="bSaveCard" onclick="saveCard()">Save Card</button><button class="btn out" style="margin-top:7px" data-i="bCancel" onclick="closeMod('cardMod')">Cancel</button></div></div>
+<div id="aiMod" class="mod"><div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 data-i="aiT">🤖 Smart AI Tutor</h3><div style="display:flex;gap:6px"><button onclick="stopSpk()" style="background:var(--card2);border:1px solid #334155;color:#fff;padding:5px 9px;border-radius:8px;font-size:12px" data-i="bStop">🔇 Stop</button><button onclick="closeMod('aiMod')" style="background:var(--red);border:none;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700" data-i="bXClose">✕ Close</button></div></div><select id="orMod" onchange="saveMod()" style="padding:7px;font-size:13px"><option value="openrouter/free">⚡ Auto Free AI</option><option value="google/gemma-4-31b-it:free">💎 Gemma 4 31B (Free + Photo)</option><option value="nvidia/nemotron-3-ultra-550b-a55b:free">🧠 Nemotron Ultra (Free)</option><option value="baidu/ernie-5.5-flash-preview:free">⚡ Ernie 5.5 Flash (Free)</option></select><div class="prow" style="margin:0 0 6px"><button class="pbtn" data-i="aiEasy" onclick="aiChip('Explain simply step-by-step: ')">💡 Easy Explain</button><button class="pbtn" data-i="ai5" onclick="aiChip('Write a 5-mark CU exam answer for: ')">📝 5-Mark Ans</button><button class="pbtn" data-i="ai3" onclick="aiChip('Make 3 Q&A flashcards formatted as Q: ... | A: ... on: ')">🃏 3 Cards</button></div><div id="chatBox" style="overflow-y:auto;background:var(--bg);padding:9px;border-radius:11px;margin-bottom:6px;font-size:13px"><div style="color:var(--mut)" data-i="aiReady">Full-screen AI ready! Photo/Camera upload uses Vision AI.</div><a href="https://openrouter.ai/keys" target="_blank" class="lnk" data-i="getKey">🔑 Get Free OpenRouter Key</a></div><div id="imgPrevBox" style="display:none;align-items:center;gap:8px;background:var(--card2);padding:6px 9px;border-radius:9px;margin-bottom:6px;font-size:12px"><img id="imgPrev" style="height:40px;border-radius:6px"><span style="flex:1;color:var(--grn)" data-i="photoOk">Photo attached ✓</span><button onclick="clrImg()" style="background:none;border:none;color:var(--red);font-size:16px">✕</button></div><div class="prow" style="margin:0 0 6px"><button class="pbtn" onclick="insSym('∫ ')">∫</button><button class="pbtn" onclick="insSym('√(')">√</button><button class="pbtn" onclick="insSym('²')">x²</button><button class="pbtn" onclick="insSym('³')">x³</button><button class="pbtn" onclick="insSym('π')">π</button><button class="pbtn" onclick="insSym('θ')">θ</button><button class="pbtn" onclick="insSym('∞')">∞</button><button class="pbtn" onclick="insSym('→')">→</button></div><div style="display:flex;gap:5px;align-items:center"><label class="btn out" style="width:auto;padding:9px 10px;margin:0;cursor:pointer" title="Camera">📷<input type="file" accept="image/*" capture="environment" style="position:fixed;top:-999px;opacity:0" onchange="pickImg(this)"></label><label class="btn out" style="width:auto;padding:9px 10px;margin:0;cursor:pointer" title="Gallery">🖼️<input type="file" accept="image/*" style="position:fixed;top:-999px;opacity:0" onchange="pickImg(this)"></label><button class="btn out" style="width:auto;padding:9px 10px" onclick="voiceAsk()">🎤</button><input type="text" id="aiInp" data-ip="phAi" placeholder="Ask math, C code, or photo..." style="margin:0;flex:1"><button class="btn" style="width:auto;padding:9px 13px" data-i="bSend" onclick="askOR()">Send</button></div></div></div>
+<div id="setMod" class="mod"><div class="mbox"><h3 data-i="setT">⚙️ Settings & Safe Backup</h3><div id="storStat" style="font-size:12px;color:var(--mut);margin-bottom:8px">Storage: 0% used</div><label style="font-size:12px;color:var(--mut)" data-i="lLang">Language / ভাষা / भाषा:</label><div class="prow" style="margin:4px 0 10px"><button class="pbtn" id="lg-en" onclick="setLang('en')">English</button><button class="pbtn" id="lg-bn" onclick="setLang('bn')">বাংলা</button><button class="pbtn" id="lg-hi" onclick="setLang('hi')">हिन्दी</button></div><label style="font-size:12px;color:var(--mut)" data-i="lGoal">Daily Study Goal (Minutes):</label><input type="number" id="dGoalInp" value="180" onchange="saveGoal()"><a href="https://openrouter.ai/keys" target="_blank" class="lnk" data-i="orWeb">🌐 OpenRouter Website (Get Key)</a><input type="password" id="keyInp" placeholder="sk-or-v1-..."><button class="btn" data-i="bSaveKey" onclick="saveKey()">Save API Key</button><div style="display:flex;gap:6px;margin-top:8px"><button class="btn out" data-i="bExp" onclick="expBackup()">📤 Export Backup</button><label class="btn out" style="text-align:center;cursor:pointer;margin:0"><i data-i="bRest">📥 Restore</i><input type="file" id="impFile" accept=".json,application/json" style="position:fixed;top:-999px;opacity:0" onchange="impBackup(this)"></label></div><button class="btn out" style="margin-top:8px" data-i="bBell" onclick="playBell()">🔔 Test Bell</button><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('setMod')">Close</button></div></div>
+<script>
+const FB_URL="https://study-tracker-pro-3a2e9-default-rtdb.asia-southeast1.firebasedatabase.app";
+const TPLS={
+  "Computer Science (CU)":["Logic Gates (NOR, NAND, XOR, XNOR)","C Programming & Pointers","C++ OOP & Classes","Boolean Algebra & K-Map","Data Structures Basics"],
+  "C Programming (SEC-1)":["Arrays & 2D Matrices","Strings & Library Functions","Pointers & Dynamic Memory","Structures & Unions","File Handling in C"],
+  "Calculus (Math Hons)":["Limits & Continuity","Successive Differentiation","Leibniz Theorem","Rolle's & Mean Value Theorems","Partial Differentiation & Euler"],
+  "Data Science & SQL":["Excel Pivot & Lookup","SQL Joins & Aggregations","Power BI DAX Basics","Data Cleaning & Visualization"]
+};
+const DEF={
+  cur:"Computer Science (CU)",filt:"all",lang:"en",pts:0,ptsMon:"",dGoal:180,uid:"",uname:"",ucls:"",onb:false,adCnt:0,
+  exams:[{n:"CU Sem-1 Exam",d:"2027-01-15"}],
+  subs:{
+    "Computer Science (CU)":{sec:0,tMin:25,aMin:25,pomo:true,pRound:1,isBrk:false,
+      tops:[{t:"Logic Gates (NOR, NAND, XOR, XNOR)",d:false,w:false,doneAt:null},{t:"C Programming & Pointers",d:false,w:false,doneAt:null},{t:"C++ OOP & Classes",d:false,w:false,doneAt:null}],
+      notes:[],cards:[{q:"Universal Gates?",a:"NAND and NOR gates",rev:false}]},
+    "Calculus (Math Hons)":{sec:0,tMin:25,aMin:25,pomo:true,pRound:1,isBrk:false,
+      tops:[{t:"Leibniz Theorem",d:false,w:false,doneAt:null},{t:"Partial Differentiation",d:false,w:false,doneAt:null}],notes:[],cards:[]}
+  },
+  plan:{},revs:[],pendRevs:[],act:{},key:"",mod:"openrouter/free"
+};
+
+let D;
+try{D=JSON.parse(localStorage.getItem("st_v3")||"null")}catch(e){D=null}
+function migrate(){
+  if(!D||!D.subs||!Object.keys(D.subs).length)D=JSON.parse(JSON.stringify(DEF));
+  if(!D.subs[D.cur])D.cur=Object.keys(D.subs)[0];
+  if(!D.lang)D.lang="en";
+  if(!D.filt)D.filt="all";
+  ["revs","pendRevs","exams"].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
+  if(!D.act||typeof D.act!=="object")D.act={};
+  if(!D.plan||typeof D.plan!=="object")D.plan={};
+  if(!D.dGoal)D.dGoal=180;
+  if(!D.uid)D.uid="u_"+Math.random().toString(36).slice(2,10);
+  Object.values(D.subs).forEach(s=>{
+    if(s.sec===undefined)s.sec=0;if(!s.tMin)s.tMin=25;if(s.aMin===undefined)s.aMin=25;
+    if(s.pomo===undefined)s.pomo=true;if(!s.pRound)s.pRound=1;if(s.isBrk===undefined)s.isBrk=false;
+    ["tops","notes","cards"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+    s.tops.forEach(x=>{if(x.doneAt===undefined)x.doneAt=null;if(x.w===undefined)x.w=false});
+  });
+}
+migrate();
+
+const L={
+qSubject:["Subject","বিষয়","विषय"],
+qNote:["Note","নোট","नोट"],
+qCard:["Card","কার্ড","कार्ड"],
+qPhoto:["Photo AI","ফটো AI","फोटो AI"],
+todayGoal:["🎯 Today's Goal:","🎯 আজকের লক্ষ্য:","🎯 आज का लक्ष्य:"],
+fAll:["All","সব","सभी"],
+fDue:["Due","বাকি","बाकी"],
+fWeak:["⚠️ Weak","⚠️ দুর্বল","⚠️ कमज़ोर"],
+done:["Done:","সম্পন্ন:","पूरा:"],
+lTarget:["Target (Min):","লক্ষ্য (মিনিট):","लक्ष्य (मिनट):"],
+lAlarm:["Alarm After (Min):","অ্যালার্ম (মিনিট পরে):","अलार्म (मिनट बाद):"],
+pCycle:["🍅 25/5 Cycle","🍅 ২৫/৫ সাইকেল","🍅 25/5 चक्र"],
+pMock:["📝 3h Mock","📝 ৩ ঘণ্টা মক","📝 3 घंटे मॉक"],
+addSubTpl:["+ Add Subject / Syllabus Template","+ বিষয় / সিলেবাস টেমপ্লেট যোগ করো","+ विषय / सिलेबस टेम्पलेट जोड़ो"],
+phTop:["New subtopic (+5 pts)...","নতুন সাবটপিক (+৫ পয়েন্ট)...","नया सबटॉपिक (+5 पॉइंट)..."],
+calSub:["Routine, Exams & Assignments","রুটিন, পরীক্ষা ও অ্যাসাইনমেন্ট","रूटीन, परीक्षा और असाइनमेंट"],
+examsT:["🎓 Exams & Deadlines","🎓 পরীক্ষা ও ডেডলাইন","🎓 परीक्षा और डेडलाइन"],
+bAdd:["+ Add","+ যোগ","+ जोड़ो"],
+revDueT:["🔁 Revisions Due (+3 pts)","🔁 রিভিশন বাকি (+৩ পয়েন্ট)","🔁 रिवीज़न बाकी (+3 पॉइंट)"],
+bLog:["+ Log","+ লগ","+ लॉग"],
+slotsT:["⏰ Daily Routine Slots","⏰ দৈনিক রুটিন স্লট","⏰ दैनिक रूटीन स्लॉट"],
+bSlot:["+ Slot","+ স্লট","+ स्लॉट"],
+notesT:["📝 Notes & Formula Bank","📝 নোট ও ফর্মুলা ব্যাংক","📝 नोट्स और फ़ॉर्मूला बैंक"],
+noteReg:["📄 Regular Note","📄 সাধারণ নোট","📄 सामान्य नोट"],
+noteForm:["📐 Formula / Cheat Sheet","📐 ফর্মুলা / চিট শিট","📐 फ़ॉर्मूला / चीट शीट"],
+phNote:["Write formulas, C syntax, or key points...","ফর্মুলা, C সিনট্যাক্স বা মূল পয়েন্ট লেখো...","फ़ॉर्मूला, C सिंटैक्स या मुख्य बिंदु लिखो..."],
+bSaveEntry:["Save Entry","সেভ করো","सेव करो"],
+deckT:["Flashcard Deck","ফ্ল্যাশকার্ড ডেক","फ़्लैशकार्ड डेक"],
+cDue:["Due","বাকি","बाकी"],
+cRev:["Revised","রিভাইজড","रिवाइज़्ड"],
+bStudy:["Study Cards","কার্ড পড়ো","कार्ड पढ़ो"],
+bAddCard:["+ Add Card","+ কার্ড যোগ করো","+ कार्ड जोड़ो"],
+gcalT:["📆 Spaced Revision Calendar","📆 স্পেসড রিভিশন ক্যালেন্ডার","📆 स्पेस्ड रिवीज़न कैलेंडर"],
+lgOvd:["🔴 Overdue","🔴 মেয়াদোত্তীর্ণ","🔴 देर हो चुकी"],
+lgDue:["🟠 Due","🟠 বাকি","🟠 बाकी"],
+lgDone:["🟢 Done","🟢 সম্পন্ন","🟢 पूरा"],
+lgTod:["🔵 Today","🔵 আজ","🔵 आज"],
+bLogStudy:["+ Log Study (Day +1, +3, +7, +14, +30)","+ পড়া লগ করো (দিন +১, +৩, +৭, +১৪, +৩০)","+ पढ़ाई लॉग करो (दिन +1, +3, +7, +14, +30)"],
+selT:["Selected:","নির্বাচিত:","चुना गया:"],
+nPlan:["Plan","প্ল্যান","प्लान"],
+nSub:["Subjects","বিষয়","विषय"],
+nNotes:["Notes","নোট","नोट्स"],
+nCards:["Cards","কার্ড","कार्ड"],
+nCal:["Calendar","ক্যালেন্ডার","कैलेंडर"],
+bCancel:["Cancel","বাতিল","रद्द करें"],
+onbT:["Welcome to StudyTrack Pro!","StudyTrack Pro-তে স্বাগতম!","StudyTrack Pro में स्वागत है!"],
+onbSub:["Setup your profile for the Top 100 Leaderboard","Top 100 লিডারবোর্ডের জন্য প্রোফাইল সেট করো","Top 100 लीडरबोर्ड के लिए प्रोफ़ाइल सेट करो"],
+phName:["Enter your Full Name...","পুরো নাম লেখো...","पूरा नाम लिखो..."],
+optOther:["Other (Type Custom)...","অন্যান্য (নিজে লেখো)...","अन्य (खुद लिखो)..."],
+phClsCust:["Type Class or Semester...","ক্লাস বা সেমিস্টার লেখো...","क्लास या सेमेस्टर लिखो..."],
+bStart:["Start Studying 🚀","পড়া শুরু করো 🚀","पढ़ाई शुरू करो 🚀"],
+lbT:["🏆 Top 100 Leaderboard","🏆 Top 100 লিডারবোর্ড","🏆 Top 100 लीडरबोर्ड"],
+bSync:["🔄 Sync","🔄 সিঙ্ক","🔄 सिंक"],
+phLbName:["Your Name...","তোমার নাম...","तुम्हारा नाम..."],
+phLbCls:["Class / Sem...","ক্লাস / সেম...","क्लास / सेम..."],
+bUpdProf:["Update Profile","প্রোফাইল আপডেট","प्रोफ़ाइल अपडेट"],
+bClose:["Close","বন্ধ করো","बंद करो"],
+bAgain:["Again (+1d)","আবার (+১দিন)","फिर से (+1दिन)"],
+bGood:["Good ✓","ভালো ✓","ठीक ✓"],
+bEasy:["Easy (+7d)","সহজ (+৭দিন)","आसान (+7दिन)"],
+subT:["Switch / Delete Subject","বিষয় বদলাও / মুছো","विषय बदलो / हटाओ"],
+tplT:["Add Subject / Template","বিষয় / টেমপ্লেট যোগ","विषय / टेम्पलेट जोड़ो"],
+phCust:["Custom subject name...","বিষয়ের নাম লেখো...","विषय का नाम लिखो..."],
+bCreate:["Create Subject","বিষয় তৈরি করো","विषय बनाओ"],
+tplHint:["1-Tap CU Templates:","১-ট্যাপ CU টেমপ্লেট:","1-टैप CU टेम्पलेट:"],
+exmT:["Add Exam / Assignment","পরীক্ষা / অ্যাসাইনমেন্ট যোগ","परीक्षा / असाइनमेंट जोड़ो"],
+phExm:["e.g. CU Sem-1 Math / C Practical","যেমন: CU Sem-1 Math / C Practical","जैसे: CU Sem-1 Math / C Practical"],
+bSaveDl:["Save Deadline","ডেডলাইন সেভ","डेडलाइन सेव"],
+slotT:["Study Slot","পড়ার স্লট","पढ़ाई स्लॉट"],
+phSlot:["Task / Topic...","কাজ / টপিক...","काम / टॉपिक..."],
+bSaveSlot:["Save Slot","স্লট সেভ","स्लॉट सेव"],
+revT:["🟠 Log Study & Revisions","🟠 পড়া ও রিভিশন লগ","🟠 पढ़ाई और रिवीज़न लॉग"],
+phRev:["Topic studied today...","আজ যে টপিক পড়েছ...","आज जो टॉपिक पढ़ा..."],
+lHard:["Hard/Weak Topic (Extra Day +2 & +5)","কঠিন/দুর্বল টপিক (অতিরিক্ত দিন +২ ও +৫)","कठिन/कमज़ोर टॉपिक (अतिरिक्त दिन +2 और +5)"],
+bSaveSch:["Save & Schedule","সেভ ও শিডিউল","सेव और शेड्यूल"],
+statT:["📊 Weekly Study & Stats","📊 সাপ্তাহিক পড়া ও পরিসংখ্যান","📊 साप्ताहिक पढ़ाई और आँकड़े"],
+srchT:["🔍 Global Search","🔍 গ্লোবাল সার্চ","🔍 ग्लोबल सर्च"],
+phSrch:["Search subtopics, notes, formulas, cards...","সাবটপিক, নোট, ফর্মুলা, কার্ড খোঁজো...","सबटॉपिक, नोट, फ़ॉर्मूला, कार्ड खोजो..."],
+newCardT:["New Flashcard","নতুন ফ্ল্যাশকার্ড","नया फ़्लैशकार्ड"],
+phQ:["Question...","প্রশ্ন...","सवाल..."],
+phA:["Answer...","উত্তর...","जवाब..."],
+bSaveCard:["Save Card","কার্ড সেভ","कार्ड सेव"],
+aiT:["🤖 Smart AI Tutor","🤖 স্মার্ট AI টিউটর","🤖 स्मार्ट AI ट्यूटर"],
+bStop:["🔇 Stop","🔇 থামাও","🔇 रोको"],
+bXClose:["✕ Close","✕ বন্ধ","✕ बंद"],
+aiEasy:["💡 Easy Explain","💡 সহজ ব্যাখ্যা","💡 आसान समझाओ"],
+ai5:["📝 5-Mark Ans","📝 ৫ নম্বরের উত্তর","📝 5 अंक का उत्तर"],
+ai3:["🃏 3 Cards","🃏 ৩টি কার্ড","🃏 3 कार्ड"],
+aiReady:["Full-screen AI ready! Photo/Camera upload uses Vision AI.","ফুল-স্ক্রিন AI তৈরি! ছবি/ক্যামেরা আপলোডে Vision AI কাজ করে।","फुल-स्क्रीन AI तैयार! फोटो/कैमरा अपलोड में Vision AI चलता है।"],
+getKey:["🔑 Get Free OpenRouter Key","🔑 ফ্রি OpenRouter কী নাও","🔑 फ़्री OpenRouter की लो"],
+photoOk:["Photo attached ✓","ছবি যুক্ত হয়েছে ✓","फोटो जुड़ गई ✓"],
+phAi:["Ask math, C code, or photo...","অঙ্ক, C কোড বা ছবি নিয়ে জিজ্ঞেস করো...","गणित, C कोड या फोटो पूछो..."],
+bSend:["Send","পাঠাও","भेजो"],
+setT:["⚙️ Settings & Safe Backup","⚙️ সেটিংস ও ব্যাকআপ","⚙️ सेटिंग्स और बैकअप"],
+lLang:["Language / ভাষা / भाषा:","Language / ভাষা / भाषा:","Language / ভাষা / भाषा:"],
+lGoal:["Daily Study Goal (Minutes):","দৈনিক পড়ার লক্ষ্য (মিনিট):","दैनिक पढ़ाई लक्ष्य (मिनट):"],
+orWeb:["🌐 OpenRouter Website (Get Key)","🌐 OpenRouter ওয়েবসাইট (কী নাও)","🌐 OpenRouter वेबसाइट (की लो)"],
+bSaveKey:["Save API Key","API কী সেভ","API की सेव"],
+bExp:["📤 Export Backup","📤 ব্যাকআপ এক্সপোর্ট","📤 बैकअप एक्सपोर्ट"],
+bRest:["📥 Restore","📥 রিস্টোর","📥 रिस्टोर"],
+bBell:["🔔 Test Bell","🔔 বেল টেস্ট","🔔 बेल टेस्ट"],
+ldRank:["Your Rank: Loading...","তোমার র‍্যাঙ্ক: লোড হচ্ছে...","तुम्हारी रैंक: लोड हो रही है..."],
+rankOf:["Your Rank: #{a} of {b} ({c} pts)","তোমার র‍্যাঙ্ক: #{a} / {b} ({c} পয়েন্ট)","तुम्हारी रैंक: #{a} / {b} ({c} पॉइंट)"],
+unranked:["Your Rank: Unranked","তোমার র‍্যাঙ্ক: নেই","तुम्हारी रैंक: नहीं"],
+you:["(You)","(তুমি)","(तुम)"],
+noScores:["No scores yet this month.","এই মাসে এখনও কোনো স্কোর নেই।","इस महीने अभी कोई स्कोर नहीं।"],
+lbErr:["Offline or Firebase error.","অফলাইন বা Firebase সমস্যা।","ऑफ़लाइन या Firebase समस्या।"],
+needNameCls:["Please enter both Name and Class/Semester!","নাম ও ক্লাস/সেমিস্টার দুটোই লেখো!","नाम और क्लास/सेमेस्टर दोनों लिखो!"],
+dLeft:["{n}d left","{n} দিন বাকি","{n} दिन बाकी"],
+dUnit:["d","দিন","दिन"],
+examOver:["Done","শেষ","खत्म"],
+revBannerT:["🔔 {n} Revisions Due Today","🔔 আজ {n}টি রিভিশন বাকি","🔔 आज {n} रिवीज़न बाकी"],
+ovdItems:["{n} overdue items!","{n}টি মেয়াদোত্তীর্ণ!","{n} देर हो चुकी!"],
+keepStreak:["Keep your memory streak alive","মনে রাখার স্ট্রিক ধরে রাখো","याद रखने की स्ट्रीक बनाए रखो"],
+bStartRev:["▶ Start","▶ শুরু","▶ शुरू"],
+bMoveAll:["Move All Today","সব আজকে আনো","सब आज करो"],
+bSplit:["Split Today / Tomorrow","আজ / কাল ভাগ করো","आज / कल बाँटो"],
+remaining:["Remaining: {n}","বাকি: {n}","बाकी: {n}"],
+revWord:["Revision","রিভিশন","रिवीज़न"],
+pomoStudy:["📖 Study R{n}","📖 পড়া R{n}","📖 पढ़ाई R{n}"],
+pomoBrk:["☕ Break R{n}","☕ বিরতি R{n}","☕ ब्रेक R{n}"],
+pomoCust:["⏱️ Custom","⏱️ কাস্টম","⏱️ कस्टम"],
+sessTxt:["Session: {a}m / {b}m • Alarm: {c}m","সেশন: {a}মি / {b}মি • অ্যালার্ম: {c}মি","सेशन: {a}मि / {b}मि • अलार्म: {c}मि"],
+alStudyDone:["🎉 Study Round Done! 5-Min Break started.","🎉 পড়ার রাউন্ড শেষ! ৫ মিনিটের বিরতি শুরু।","🎉 पढ़ाई का राउंड पूरा! 5 मिनट का ब्रेक शुरू।"],
+alBreakOver:["⚡ Break Over! Back to Study Round {n}","⚡ বিরতি শেষ! পড়ার রাউন্ড {n} শুরু","⚡ ब्रेक खत्म! पढ़ाई राउंड {n} शुरू"],
+alAlarm:["⏰ Alarm! {n} minutes completed.","⏰ অ্যালার্ম! {n} মিনিট সম্পূর্ণ।","⏰ अलार्म! {n} मिनट पूरे।"],
+pendNote:["⏳ Will be added to Calendar in 5h (untick = cancel)","⏳ ৫ ঘণ্টা পরে ক্যালেন্ডারে যোগ হবে (আনটিক = বাতিল)","⏳ 5 घंटे बाद कैलेंडर में जुड़ेगा (अनटिक = रद्द)"],
+noRevDate:["No revisions on this date.","এই তারিখে কোনো রিভিশন নেই।","इस तारीख को कोई रिवीज़न नहीं।"],
+noSlots:["No slots yet.","এখনও কোনো স্লট নেই।","अभी कोई स्लॉट नहीं।"],
+noRevSch:["No revisions scheduled.","কোনো রিভিশন শিডিউল করা নেই।","कोई रिवीज़न शेड्यूल नहीं।"],
+noMatch:["No matches found.","কিছু পাওয়া যায়নি।","कुछ नहीं मिला।"],
+tagNote:["📄 NOTE","📄 নোট","📄 नोट"],
+tagForm:["📐 FORMULA","📐 ফর্মুলা","📐 फ़ॉर्मूला"],
+cardOf:["Card {a}/{b}","কার্ড {a}/{b}","कार्ड {a}/{b}"],
+bFlip:["Flip","উল্টাও","पलटो"],
+bMarkRev:["Mark Revised ✓","রিভাইজড ✓","रिवाइज़्ड ✓"],
+stMins:["{n} mins","{n} মিনিট","{n} मिनट"],
+badgeLbl:["Badges:","ব্যাজ:","बैज:"],
+b50:["🏅 50+ Monthly Pts","🏅 মাসে ৫০+ পয়েন্ট","🏅 महीने में 50+ पॉइंट"],
+b150:["🏆 150+ Scholar","🏆 ১৫০+ স্কলার","🏆 150+ स्कॉलर"],
+b7:["🔥 7-Day Active","🔥 ৭ দিন সক্রিয়","🔥 7 दिन सक्रिय"],
+bKeep:["Keep studying to unlock!","আনলক করতে পড়তে থাকো!","अनलॉक करने के लिए पढ़ते रहो!"],
+storUsed:["Storage Used: {a} KB ({b}% of 5MB)","স্টোরেজ ব্যবহার: {a} KB (৫MB-এর {b}%)","स्टोरेज उपयोग: {a} KB (5MB का {b}%)"],
+needKey:["Tap ⚙️ Settings and paste your OpenRouter API key first.","আগে ⚙️ সেটিংসে গিয়ে OpenRouter API কী পেস্ট করো।","पहले ⚙️ सेटिंग्स में OpenRouter API की पेस्ट करो।"],
+youLbl:["You:","তুমি:","तुम:"],
+solveImg:["Solve this image","এই ছবিটা সমাধান করো","इस फोटो को हल करो"],
+bSaveNote:["💾 Save Note","💾 নোট সেভ","💾 नोट सेव"],
+bAddCards:["🃏 Add Cards","🃏 কার্ড যোগ","🃏 कार्ड जोड़ो"],
+savedOk:["Saved ✓","সেভ হয়েছে ✓","सेव हो गया ✓"],
+cardsOk:["Cards Added ✓","কার্ড যোগ হয়েছে ✓","कार्ड जुड़ गए ✓"],
+voiceNo:["Voice typing not supported","ভয়েস টাইপিং সাপোর্ট করে না","वॉइस टाइपिंग सपोर्ट नहीं"],
+restored:["Backup Restored!","ব্যাকআপ রিস্টোর হয়েছে!","बैकअप रिस्टोर हो गया!"],
+badFmt:["Invalid backup format.","ব্যাকআপের ফরম্যাট ঠিক নয়।","बैकअप फ़ॉर्मेट गलत है।"],
+badJson:["Invalid JSON file","JSON ফাইল ঠিক নয়","JSON फ़ाइल गलत है"],
+backExit:["Press back again to exit","বের হতে আবার ব্যাক চাপো","बाहर निकलने के लिए फिर बैक दबाओ"],
+adWait:["Wait {n}s to remove revision (-2 pts penalty)...","রিভিশন সরাতে {n} সেকেন্ড অপেক্ষা করো (-২ পয়েন্ট জরিমানা)...","रिवीज़न हटाने के लिए {n} सेकंड रुको (-2 पॉइंट पेनल्टी)..."],
+revRemoved:["Revision removed (-2 pts)","রিভিশন সরানো হয়েছে (-২ পয়েন্ট)","रिवीज़न हटाया गया (-2 पॉइंट)"],
+wd:["S,M,T,W,T,F,S","র,সো,ম,বু,বৃ,শু,শ","र,सो,मं,बु,गु,शु,श"],
+loc:["en-IN","bn-IN","hi-IN"]
+};
+const I18N={en:{},bn:{},hi:{}};
+Object.keys(L).forEach(k=>{I18N.en[k]=L[k][0];I18N.bn[k]=L[k][1];I18N.hi[k]=L[k][2]});
+const t=k=>(I18N[D.lang]&&I18N[D.lang][k])||I18N.en[k]||k;
+const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(m,x)=>o&&o[x]!==undefined?o[x]:m);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function applyLang(){
+  document.documentElement.lang=D.lang;
+  document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=t(e.dataset.i)});
+  document.querySelectorAll("[data-ip]").forEach(e=>{e.placeholder=t(e.dataset.ip)});
+  ["en","bn","hi"].forEach(l=>{let b=document.getElementById("lg-"+l);if(b){b.style.background=D.lang===l?"var(--pri)":"var(--bg)"}});
+}
+function setLang(l){if(!I18N[l])return;D.lang=l;sv();applyLang();renderAll();updStor()}
+
+function dStr(o=0){let d=new Date(Date.now()+o*864e5);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function getStudyDay(ts=Date.now()){let d=new Date(ts-3*3600*1000);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+let lastStudyDay=getStudyDay();
+function chkRoll(){let d=getStudyDay();if(d!==lastStudyDay){lastStudyDay=d;renderAll()}}
+let selDate=dStr(0),gMon=new Date(new Date().getFullYear(),new Date().getMonth(),1),editSlotIdx=-1,tInt=null,run=false,lastTick=0,bellInt=null,wLock=null,noiseCtx=null,noiseNode=null,revQueue=[],adCdInt=null,adLocked=false,lastBackTs=0,pendDel=null;
+const mKey=()=>dStr(0).slice(0,7);
+function chkMon(){if(D.ptsMon!==mKey()){D.pts=0;D.ptsMon=mKey()}}
+function sv(){chkMon();try{localStorage.setItem("st_v3",JSON.stringify(D))}catch(e){}document.getElementById("ptsTxt").innerText=D.pts;updGoalUI()}
+function addPts(n){chkMon();D.pts=Math.max(0,D.pts+n);if(navigator.vibrate)navigator.vibrate(25);sv();syncLB(false)}
+function logAct(min=0){let k=dStr(0);if(!D.act[k])D.act[k]={c:0,m:0};if(typeof D.act[k]==="number")D.act[k]={c:D.act[k],m:0};if(min>0)D.act[k].m+=min;else D.act[k].c++;sv()}
+
+function togCustCls(){document.getElementById("obClsCust").style.display=document.getElementById("obClsSel").value==="other"?"block":"none"}
+function saveOnb(){
+  let nm=document.getElementById("obName").value.trim(),sel=document.getElementById("obClsSel").value;
+  let cl=sel==="other"?document.getElementById("obClsCust").value.trim():sel;
+  if(!nm||!cl)return alert(t("needNameCls"));
+  D.uname=nm;D.ucls=cl;D.onb=true;sv();closeMod("onbMod");syncLB(false);
+}
+async function syncLB(showUI=false){
+  if(!D.onb||!D.uname)return;
+  chkMon();
+  try{
+    await fetch(`${FB_URL}/lb/${mKey()}/${D.uid}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:D.uname,cls:D.ucls||"Student",pts:D.pts,ts:Date.now()})});
+    if(!showUI)return;
+    let r=await fetch(`${FB_URL}/lb/${mKey()}.json`),data=await r.json()||{};
+    let arr=Object.entries(data).map(([id,v])=>({id,name:v.name||"Student",cls:v.cls||"",pts:v.pts||0})).sort((a,b)=>b.pts-a.pts);
+    let myIdx=arr.findIndex(x=>x.id===D.uid);
+    document.getElementById("myRankBox").innerText=myIdx>=0?tf("rankOf",{a:myIdx+1,b:arr.length,c:D.pts}):t("unranked");
+    let top100=arr.slice(0,100),box=document.getElementById("lbList");
+    box.innerHTML=top100.length?top100.map((u,i)=>{
+      let med=i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`;
+      let cls=u.id===D.uid?"row lb-me":i<3?"row lb-top":"row";
+      return `<div class="${cls}" style="padding:8px 10px"><b style="width:34px;font-size:13px">${med}</b><div style="flex:1"><div style="font-size:13px;font-weight:${u.id===D.uid?800:500}">${esc(u.name)}${u.id===D.uid?" "+t("you"):""}</div><div style="font-size:10px;color:var(--mut)">${esc(u.cls)}</div></div><b style="color:#fbbf24;font-size:13px">⭐ ${Number(u.pts)||0}</b></div>`;
+    }).join(""):`<div style="color:var(--mut);font-size:12px">${t("noScores")}</div>`;
+  }catch(e){if(showUI)document.getElementById("lbList").innerHTML=`<div style="color:var(--red);font-size:12px">${t("lbErr")}</div>`}
+}
+function openLB(){document.getElementById("lbNameInp").value=D.uname||"";document.getElementById("lbClsInp").value=D.ucls||"";document.getElementById("myRankBox").innerText=t("ldRank");openMod("lbMod");syncLB(true)}
+function saveLBProf(){let n=document.getElementById("lbNameInp").value.trim(),c=document.getElementById("lbClsInp").value.trim();if(!n)return;D.uname=n;D.ucls=c||"Student";D.onb=true;sv();syncLB(true)}
+function updGoalUI(){
+  let k=dStr(0),m=(D.act[k]&&D.act[k].m)?Math.floor(D.act[k].m):0;
+  document.getElementById("todayMinTxt").innerText=m+"m";
+  document.getElementById("goalMinTxt").innerText=D.dGoal+"m";
+  document.getElementById("goalBar").style.width=Math.min(100,Math.round(m/D.dGoal*100))+"%";
+  let up=D.exams.filter(e=>e.d>=k).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  if(up){let dl=Math.ceil((new Date(up.d)-new Date(k))/864e5);document.getElementById("examMiniTxt").innerText=`🎓 ${up.n}: ${dl}${t("dUnit")}`}
+  else document.getElementById("examMiniTxt").innerText="";
+}
+function renderHomeAlert(){
+  let tod=dStr(0),due=D.revs.filter(r=>!r.done&&r.d<=tod),ovd=due.filter(r=>r.d<tod),box=document.getElementById("homeRevBanner");
+  if(!due.length){box.style.display="none";return}
+  box.style.display="block";
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+    <div><b style="color:${ovd.length?'var(--red)':'var(--amb)'}">${tf("revBannerT",{n:due.length})}</b><div style="font-size:11px;color:var(--mut)">${ovd.length?tf("ovdItems",{n:ovd.length}):t("keepStreak")}</div></div>
+    <button class="pill" style="background:var(--amb);color:#000" onclick="startRevSes()">${t("bStartRev")}</button>
+  </div>
+  ${ovd.length?`<div style="display:flex;gap:6px;margin-top:8px"><button class="pbtn" onclick="fixOvd('all')">${t("bMoveAll")}</button><button class="pbtn" onclick="fixOvd('split')">${t("bSplit")}</button></div>`:''}`;
+}
+function fixOvd(mode){
+  let tod=dStr(0),tom=dStr(1),ovd=D.revs.filter(r=>!r.done&&r.d<tod);
+  ovd.forEach((r,i)=>{r.d=(mode==="split"&&i%2===1)?tom:tod});
+  sv();renderHomeAlert();renderGcal();
+}
+function startRevSes(){
+  let tod=dStr(0);revQueue=D.revs.map((r,i)=>({...r,idx:i})).filter(r=>!r.done&&r.d<=tod);
+  if(!revQueue.length)return;openMod("revSesMod");showRevCard();
+}
+function showRevCard(){
+  if(!revQueue.length){closeMod("revSesMod");renderHomeAlert();return}
+  let c=revQueue[0];
+  document.getElementById("rsProg").innerText=tf("remaining",{n:revQueue.length});
+  document.getElementById("rsTopic").innerText=c.t;
+  document.getElementById("rsSub").innerText=`${c.sub} • ${c.tag||t("revWord")}`;
+}
+function rateRev(r){
+  let c=revQueue.shift(),item=D.revs[c.idx];
+  if(r==="again"){item.d=dStr(1);item.tag="Retry (+1d)"}
+  else if(r==="good"){item.done=true;addPts(3);logAct(0)}
+  else{item.done=true;addPts(4);logAct(0);D.revs.push({d:dStr(7),t:item.t,sub:item.sub,done:false,tag:"Easy +7d"})}
+  sv();showRevCard();
+}
+
+function fmt(s){let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=Math.floor(s%60);return[h,m,sc].map(v=>String(v).padStart(2,"0")).join(":")}
+function updTimerUI(){
+  let s=D.subs[D.cur];if(s.tMin===undefined)s.tMin=25;if(s.aMin===undefined)s.aMin=25;
+  document.getElementById("tMinInp").value=s.tMin;document.getElementById("aMinInp").value=s.aMin;
+  document.getElementById("timerDisp").innerText=fmt(s.sec);
+  document.getElementById("pomoBadge").innerText=s.pomo?(s.isBrk?tf("pomoBrk",{n:s.pRound||1}):tf("pomoStudy",{n:s.pRound||1})):t("pomoCust");
+  document.getElementById("goalTxt").innerText=tf("sessTxt",{a:Math.floor(s.sec/60),b:s.tMin,c:s.aMin});
+}
+function updCfg(){let s=D.subs[D.cur];s.tMin=Math.max(1,+document.getElementById("tMinInp").value||25);s.aMin=Math.max(0,+document.getElementById("aMinInp").value||0);sv();updTimerUI()}
+function setPre(t2,a,pm){let s=D.subs[D.cur];s.tMin=t2;s.aMin=a;s.pomo=pm;s.pRound=1;s.isBrk=false;sv();updTimerUI()}
+async function reqWake(){try{if("wakeLock"in navigator)wLock=await navigator.wakeLock.request("screen")}catch(e){}}
+function relWake(){try{if(wLock){wLock.release();wLock=null}}catch(e){}}
+function togTimer(){
+  if(run){clearInterval(tInt);run=false;relWake();document.getElementById("playBtn").innerText="▶";document.getElementById("playBtn").style.background="var(--grn)";sv();return}
+  run=true;lastTick=Date.now();reqWake();document.getElementById("playBtn").innerText="⏸";document.getElementById("playBtn").style.background="var(--amb)";
+  tInt=setInterval(()=>{
+    let now=Date.now(),el=Math.floor((now-lastTick)/1000);
+    if(el>=1){
+      let s=D.subs[D.cur],prev=s.sec;s.sec+=el;lastTick+=el*1000;
+      let dm=Math.floor(s.sec/60)-Math.floor(prev/60);
+      if(dm>0){logAct(dm);procPendRevs()}
+      updTimerUI();let aSec=(s.aMin||0)*60;
+      if(aSec>0&&prev<aSec&&s.sec>=aSec){
+        playBell();
+        if(s.pomo){
+          if(!s.isBrk){s.isBrk=true;s.sec=0;s.tMin=5;s.aMin=5;alert(t("alStudyDone"))}
+          else{s.isBrk=false;s.pRound=(s.pRound||1)+1;s.sec=0;s.tMin=25;s.aMin=25;alert(tf("alBreakOver",{n:s.pRound}))}
+          updTimerUI();
+        }else alert(tf("alAlarm",{n:s.aMin}));
+      }
+      if(s.sec%10===0)sv();
+    }},500);
+}
+function rstTimer(){if(run)togTimer();D.subs[D.cur].sec=0;D.subs[D.cur].isBrk=false;sv();updTimerUI()}
+function togNoise(){
+  let b=document.getElementById("noiseBtn");
+  if(noiseNode){noiseNode.stop();noiseCtx.close();noiseNode=null;b.style.background="var(--card2)";return}
+  noiseCtx=new(window.AudioContext||window.webkitAudioContext)();
+  let sz=2*noiseCtx.sampleRate,buf=noiseCtx.createBuffer(1,sz,noiseCtx.sampleRate),out=buf.getChannelData(0),last=0;
+  for(let i=0;i<sz;i++){let w=Math.random()*2-1;out[i]=(last+(0.02*w))/1.02;last=out[i];out[i]*=2.5}
+  noiseNode=noiseCtx.createBufferSource();noiseNode.buffer=buf;noiseNode.loop=true;noiseNode.connect(noiseCtx.destination);noiseNode.start();
+  b.style.background="var(--pri)";
+}
+function playBell(){
+  if(bellInt)clearInterval(bellInt);let n=0;
+  const ring=()=>{try{let x=new(window.AudioContext||window.webkitAudioContext)();[880,1174,1318].forEach((f,i)=>{let o=x.createOscillator(),g=x.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0.45,x.currentTime+i*0.12);g.gain.exponentialRampToValueAtTime(0.001,x.currentTime+i*0.12+0.6);o.connect(g);g.connect(x.destination);o.start(x.currentTime+i*0.12);o.stop(x.currentTime+i*0.12+0.65)})}catch(e){};if(++n>=6)clearInterval(bellInt)};
+  ring();bellInt=setInterval(ring,1100);
+}
+function schedRevs(tp,sub,hard=false){
+  let offs=hard?[1,2,3,5,7,14,30]:[1,3,7,14,30];
+  offs.forEach(o=>{let dt=dStr(o);if(!D.revs.some(r=>r.d===dt&&r.t===tp&&r.sub===sub))D.revs.push({d:dt,t:tp,sub:sub,done:false,tag:`Day +${o}`})});
+  sv();renderHomeAlert();
+}
+function procPendRevs(){
+  if(!D.pendRevs)D.pendRevs=[];
+  let now=Date.now(),rem=[],chg=false;
+  D.pendRevs.forEach(p=>{
+    if(now-p.ts>=5*3600*1000){schedRevs(p.t,p.sub,p.w);chg=true}
+    else rem.push(p);
+  });
+  if(chg||rem.length!==D.pendRevs.length){D.pendRevs=rem;sv();renderGcal();renderPlan()}
+}
+function addManRev(){let v=document.getElementById("revInp").value.trim(),h=document.getElementById("revHard").checked;if(!v)return;schedRevs(v,D.cur,h);document.getElementById("revInp").value="";closeMod("revMod");renderGcal();renderPlan()}
+function togRev(i){D.revs[i].done=!D.revs[i].done;addPts(D.revs[i].done?3:-3);if(D.revs[i].done)logAct(0);sv();renderGcal();renderPlan();renderHomeAlert()}
+
+function delRev(i){pendDel=D.revs[i];if(pendDel)showAdPop(10)}
+function showAdPop(waitSec=0){
+  openMod("adMod");
+  if(adCdInt){clearInterval(adCdInt);adCdInt=null}
+  adLocked=false;
+  let tTxt=document.getElementById("adTimerTxt"),cBtn=document.getElementById("adCloseBtn"),cnl=document.getElementById("adCancelBtn"),msg=document.getElementById("adMsg");
+  if(waitSec>0){
+    let rem=waitSec;
+    const upd=()=>{tTxt.innerText=rem+"s";msg.innerText=tf("adWait",{n:rem})};
+    cBtn.style.display="none";cnl.innerText=t("bCancel");cnl.style.display="block";tTxt.style.display="inline";msg.style.display="block";upd();
+    adCdInt=setInterval(()=>{rem--;if(rem>0)upd();else finishRevDel()},1000);
+  }else{cBtn.style.display="inline-block";cnl.style.display="none";msg.style.display="none";tTxt.style.display="none"}
+  let box=document.getElementById("adSlotBox");box.innerHTML="";
+  let s1=document.createElement("script");
+  s1.text="atOptions={'key':'c85b6f500688213ac46fa05c2a076858','format':'iframe','height':250,'width':300,'params':{}};";
+  let s2=document.createElement("script");
+  s2.setAttribute("data-cfasync","false");
+  s2.src="https://bauval.org/22/c85b6f500688213ac46fa05c2a076858";
+  box.appendChild(s1);box.appendChild(s2);
+}
+function cancelRevDel(){
+  if(adCdInt){clearInterval(adCdInt);adCdInt=null}
+  pendDel=null;document.getElementById("adMod").classList.remove("open");
+}
+function finishRevDel(){
+  if(adCdInt){clearInterval(adCdInt);adCdInt=null}
+  document.getElementById("adMod").classList.remove("open");
+  let i=D.revs.indexOf(pendDel);pendDel=null;if(i<0)return;
+  D.revs.splice(i,1);addPts(-2);sv();renderAll();showBackToast(t("revRemoved"));
+}
+
+function renderSub(){
+  procPendRevs();
+  let s=D.subs[D.cur];document.getElementById("curSubName").innerText=D.cur;document.getElementById("dashTitle").innerText=D.cur;document.getElementById("noteTitle").innerText=D.cur;
+  let dn=s.tops.filter(x=>x.d).length,tot=s.tops.length;document.getElementById("pctTxt").innerText=tot?Math.round(dn/tot*100)+"%":"0%";
+  ["all","due","weak"].forEach(k=>{let b=document.getElementById("f"+k[0].toUpperCase()+k.slice(1));if(b)b.style.background=(D.filt||"all")===k?"var(--pri)":"var(--card2)"});
+  updTimerUI();renderHomeAlert();
+  let l=document.getElementById("topList"),h="";
+  s.tops.forEach((x,i)=>{
+    if(D.filt==="due"&&x.d&&!(x.doneAt&&getStudyDay(x.doneAt)===getStudyDay()))return;if(D.filt==="weak"&&!x.w)return;
+    let isPend=(D.pendRevs||[]).some(p=>p.t===x.t&&p.sub===D.cur);
+    h+=`<div class="row" style="${x.w?'border:1px solid var(--red)':''}"><input type="checkbox" class="chk" ${x.d?"checked":""} onchange="togTop(${i})"><div style="flex:1"><span class="${x.d?"dn":""}" style="font-size:14px">${esc(x.t)}</span>${isPend?`<div style="font-size:10px;color:var(--amb)">${t("pendNote")}</div>`:''}</div><button onclick="togWeak(${i})" style="background:none;border:none;font-size:15px" title="Weak Topic">${x.w?'🔴':'⚪'}</button><button onclick="delTop(${i})" style="background:none;border:none;color:var(--red);font-size:17px">×</button></div>`;
+  });
+  l.innerHTML=h;
+}
+function togTop(i){
+  let x=D.subs[D.cur].tops[i];x.d=!x.d;x.doneAt=x.d?Date.now():null;addPts(x.d?5:-5);
+  if(!D.pendRevs)D.pendRevs=[];
+  if(x.d){
+    logAct(0);
+    D.pendRevs=D.pendRevs.filter(p=>!(p.t===x.t&&p.sub===D.cur));
+    D.pendRevs.push({t:x.t,sub:D.cur,w:x.w,ts:Date.now()});
+  }else{
+    D.pendRevs=D.pendRevs.filter(p=>!(p.t===x.t&&p.sub===D.cur));
+    D.revs=D.revs.filter(r=>!(r.t===x.t&&r.sub===D.cur&&!r.done));
+  }
+  sv();renderSub();renderGcal();renderPlan();
+}
+function togWeak(i){D.subs[D.cur].tops[i].w=!D.subs[D.cur].tops[i].w;sv();renderSub()}
+function addTop(){
+  let v=document.getElementById("newTopInp").value.trim();
+  if(!v)return;
+  D.subs[D.cur].tops.push({t:v,d:false,w:false,doneAt:null});
+  document.getElementById("newTopInp").value="";
+  D.adCnt=(D.adCnt||0)+1;
+  sv();renderSub();
+  if(D.adCnt%3===0)showAdPop(0);
+}
+function delTop(i){D.subs[D.cur].tops.splice(i,1);sv();renderSub()}
+function setFilt(f){D.filt=f;sv();renderSub()}
+
+function openSubMod(){
+  let l=document.getElementById("subList");l.innerHTML="";
+  let keys=Object.keys(D.subs);
+  keys.forEach((k)=>{
+    let row=document.createElement("div");row.className="row";
+    let b1=document.createElement("button");b1.className="btn out";b1.style.textAlign="left";
+    if(k===D.cur)b1.style.borderColor="var(--pri)";
+    b1.innerText=k;
+    b1.onclick=()=>{if(run)togTimer();D.cur=k;sv();closeMod("subMod");renderAll()};
+    row.appendChild(b1);
+    if(keys.length>1){
+      let b2=document.createElement("button");
+      b2.style.cssText="background:none;border:none;color:var(--red);font-size:19px;cursor:pointer";
+      b2.innerText="🗑";
+      b2.onclick=()=>{if(run)togTimer();delete D.subs[k];if(D.cur===k)D.cur=Object.keys(D.subs)[0];sv();openSubMod();renderAll()};
+      row.appendChild(b2);
+    }
+    l.appendChild(row);
+  });
+  openMod("subMod");
+}
+function addCustSub(){let n=document.getElementById("custSubInp").value.trim();if(!n)return;if(!D.subs[n])D.subs[n]={sec:0,tMin:25,aMin:25,pomo:true,pRound:1,isBrk:false,tops:[],notes:[],cards:[]};if(run)togTimer();D.cur=n;document.getElementById("custSubInp").value="";sv();closeMod("tplMod");renderAll()}
+function addTplSub(n){if(!D.subs[n])D.subs[n]={sec:0,tMin:25,aMin:25,pomo:true,pRound:1,isBrk:false,tops:TPLS[n].map(tp=>({t:tp,d:false,w:false,doneAt:null})),notes:[],cards:[]};if(run)togTimer();D.cur=n;sv();closeMod("tplMod");renderAll()}
+
+function saveExam(){let n=document.getElementById("exmName").value.trim(),d=document.getElementById("exmDate").value;if(!n||!d)return;D.exams.push({n,d});sv();closeMod("exmMod");renderPlan()}
+function delExam(i){D.exams.splice(i,1);sv();renderPlan()}
+function chgDate(v){if(!v)return;selDate=v;renderPlan()}
+function renderPlan(){
+  document.getElementById("calDateTxt").innerText=selDate;document.getElementById("datePick").value=selDate;
+  let el=document.getElementById("examList"),tod=dStr(0),h="";
+  D.exams.forEach((e,i)=>{let dl=Math.ceil((new Date(e.d)-new Date(tod))/864e5);h+=`<div class="row"><div style="flex:1"><b>${esc(e.n)}</b><div style="font-size:11px;color:var(--mut)">${esc(e.d)}</div></div><span class="bdg" style="background:${dl<=7?'var(--red)':'var(--pri)'};color:#fff">${dl>=0?tf("dLeft",{n:dl}):t("examOver")}</span><button onclick="delExam(${i})" style="background:none;border:none;color:var(--red);font-size:17px">×</button></div>`});
+  el.innerHTML=h;
+  let rl=document.getElementById("calRevList"),revs=D.revs.map((r,i)=>({...r,idx:i})).filter(r=>r.d===selDate);
+  h=revs.length?"":`<div style="color:var(--mut);font-size:12px;margin-top:5px">${t("noRevDate")}</div>`;
+  revs.forEach(r=>{h+=`<div class="rev"><input type="checkbox" class="chk" ${r.done?"checked":""} onchange="togRev(${r.idx})"><div style="flex:1"><b class="${r.done?'dn':''}">${esc(r.t)}</b><div style="font-size:11px;color:var(--mut)">${esc(r.sub)} • ${esc(r.tag)}</div></div><button onclick="delRev(${r.idx})" style="background:none;border:none;color:var(--red);font-size:18px;font-weight:800;cursor:pointer">×</button></div>`});
+  rl.innerHTML=h;
+  let tl=document.getElementById("timeList"),arr=D.plan[selDate]||[];
+  h=arr.length?"":`<div style="color:var(--mut);font-size:12px">${t("noSlots")}</div>`;
+  arr.forEach((x,i)=>{h+=`<div class="row"><input type="checkbox" class="chk" ${x.d?"checked":""} onchange="togSlot(${i})"><div style="flex:1" onclick="openSlotMod(${i})"><b style="color:#60a5fa;font-size:12px">${esc(x.tm)} • ${esc(x.sub)}</b><div class="${x.d?"dn":""}" style="font-size:13px">${esc(x.tk)}</div></div><button onclick="delSlot(${i})" style="background:none;border:none;color:var(--red);font-size:17px">×</button></div>`});
+  tl.innerHTML=h;
+}
+function openSlotMod(idx){editSlotIdx=idx;let s=document.getElementById("slotSub");s.innerHTML=Object.keys(D.subs).map(k=>`<option>${esc(k)}</option>`).join("");if(idx>=0){let x=D.plan[selDate][idx];document.getElementById("slotTime").value=x.tm;s.value=x.sub;document.getElementById("slotTask").value=x.tk}else document.getElementById("slotTask").value="";openMod("slotMod")}
+function saveSlot(){let tm=document.getElementById("slotTime").value,sub=document.getElementById("slotSub").value,tk=document.getElementById("slotTask").value.trim();if(!tk)return;if(!D.plan[selDate])D.plan[selDate]=[];if(editSlotIdx>=0)D.plan[selDate][editSlotIdx]={...D.plan[selDate][editSlotIdx],tm,sub,tk};else D.plan[selDate].push({tm,sub,tk,d:false});D.plan[selDate].sort((a,b)=>a.tm.localeCompare(b.tm));sv();closeMod("slotMod");renderPlan()}
+function togSlot(i){D.plan[selDate][i].d=!D.plan[selDate][i].d;if(D.plan[selDate][i].d)logAct(0);sv();renderPlan()}
+function delSlot(i){D.plan[selDate].splice(i,1);sv();renderPlan()}
+function saveNote(){let v=document.getElementById("noteInp").value.trim(),tp=document.getElementById("noteType").value;if(!v)return;D.subs[D.cur].notes.unshift({txt:v,tp});document.getElementById("noteInp").value="";sv();renderNotes()}
+function renderNotes(){
+  let l=document.getElementById("noteList"),h="";
+  D.subs[D.cur].notes.forEach((n,i)=>{
+    let txt=typeof n==="string"?n:n.txt,isF=n.tp==="formula";
+    h+=`<div class="cd" style="${isF?'border-color:#60a5fa;background:#0f172a':''}"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="bdg" style="background:${isF?'#3b66f5':'#334155'};color:#fff">${isF?t("tagForm"):t("tagNote")}</span><div><button onclick="D.subs[D.cur].notes.splice(${i},1);sv();renderNotes()" style="background:none;border:none;color:var(--red);font-size:16px">🗑</button></div></div><div style="white-space:pre-wrap;font-size:13px">${esc(txt)}</div></div>`;
+  });
+  l.innerHTML=h;
+}
+
+let cIdx=0,flip=false;
+function saveCard(){let q=document.getElementById("cQ").value.trim(),a=document.getElementById("cA").value.trim();if(!q||!a)return;D.subs[D.cur].cards.push({q,a,rev:false});document.getElementById("cQ").value="";document.getElementById("cA").value="";sv();closeMod("cardMod");renderCards()}
+function renderCards(){
+  let cs=D.subs[D.cur].cards,rv=cs.filter(x=>x.rev).length,h="";
+  document.getElementById("cardCnt").innerText=cs.length;document.getElementById("revCnt").innerText=rv;document.getElementById("dueCnt").innerText=cs.length-rv;
+  cs.forEach((c,i)=>{h+=`<div class="row"><div style="flex:1;font-size:13px"><b>${esc(c.q)}</b><div style="color:var(--mut);font-size:12px">${esc(c.a)}</div></div><button onclick="D.subs[D.cur].cards.splice(${i},1);sv();renderCards()" style="background:none;border:none;color:var(--red);font-size:17px">×</button></div>`});
+  document.getElementById("cardList").innerHTML=h;
+}
+function startCards(){if(!D.subs[D.cur].cards.length)return;cIdx=0;flip=false;document.getElementById("studyBox").style.display="block";showCard()}
+function showCard(){
+  let c=D.subs[D.cur].cards[cIdx],sb=document.getElementById("studyBox");
+  if(!c){sb.style.display="none";return}
+  sb.innerHTML=`<div style="color:var(--mut);font-size:11px">${tf("cardOf",{a:cIdx+1,b:D.subs[D.cur].cards.length})}</div><h3 style="margin:12px 0;font-size:16px">${esc(flip?c.a:c.q)}</h3><button class="btn out" onclick="flip=!flip;showCard()">${t("bFlip")}</button><button class="btn" style="margin-top:6px;background:var(--grn)" onclick="nextCard()">${t("bMarkRev")}</button>`;
+}
+function nextCard(){D.subs[D.cur].cards[cIdx].rev=true;logAct(0);sv();renderCards();cIdx++;if(cIdx>=D.subs[D.cur].cards.length)document.getElementById("studyBox").style.display="none";else{flip=false;showCard()}}
+
+function shiftMon(d){gMon=new Date(gMon.getFullYear(),gMon.getMonth()+d,1);renderGcal()}
+function renderGcal(){
+  let y=gMon.getFullYear(),m=gMon.getMonth(),tod=dStr(0),h="";
+  document.getElementById("gcalMon").innerText=gMon.toLocaleString(t("loc"),{month:"long",year:"numeric"});
+  let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),g=document.getElementById("gcalGrid");
+  t("wd").split(",").forEach(w=>{h+=`<div style="font-size:10px;color:var(--mut)">${w}</div>`});
+  for(let i=0;i<first;i++)h+=`<div></div>`;
+  for(let d=1;d<=days;d++){
+    let dt=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    let rs=D.revs.filter(r=>r.d===dt),hasOvd=rs.some(r=>!r.done&&dt<tod),hasDue=rs.some(r=>!r.done&&dt>=tod),allDn=rs.length&&!hasOvd&&!hasDue;
+    let cls="gcell"+(dt===tod?" gtod":"")+(hasOvd?" gred":hasDue?" gorg":allDn?" ggrn":"");
+    h+=`<div class="${cls}" onclick="selGday('${dt}')">${d}</div>`;
+  }
+  g.innerHTML=h;selGday(selDate);
+}
+function selGday(dt){
+  selDate=dt;document.getElementById("gcalSel").innerText=dt;
+  let rs=D.revs.map((r,i)=>({...r,idx:i})).filter(r=>r.d===dt),l=document.getElementById("gcalDayList");
+  let h=rs.length?"":`<div style="color:var(--mut);font-size:12px">${t("noRevSch")}</div>`;
+  rs.forEach(r=>{h+=`<div class="rev ${r.d<dStr(0)&&!r.done?'ovd':''}"><input type="checkbox" class="chk" ${r.done?"checked":""} onchange="togRev(${r.idx})"><div style="flex:1"><b class="${r.done?'dn':''}">${esc(r.t)}</b><div style="font-size:11px;color:var(--mut)">${esc(r.sub)} • ${esc(r.tag)}</div></div><button onclick="delRev(${r.idx})" style="background:none;border:none;color:var(--red);font-size:18px;font-weight:800;cursor:pointer">×</button></div>`});
+  l.innerHTML=h;
+}
+function openStats(){
+  let bars="",maxM=30;
+  for(let i=6;i>=0;i--){let k=dStr(-i),m=(D.act[k]&&D.act[k].m)?Math.floor(D.act[k].m):0;if(m>maxM)maxM=m}
+  for(let i=6;i>=0;i--){
+    let k=dStr(-i),m=(D.act[k]&&D.act[k].m)?Math.floor(D.act[k].m):0,h=Math.max(4,Math.round(m/maxM*75));
+    bars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="font-size:10px;color:var(--mut)">${m}m</span><div style="width:70%;height:${h}px;background:var(--pri);border-radius:5px"></div><span style="font-size:10px">${k.slice(8)}</span></div>`;
+  }
+  document.getElementById("svgChart").innerHTML=`<div style="display:flex;align-items:flex-end;height:105px;background:var(--bg);padding:8px;border-radius:11px;gap:4px">${bars}</div>`;
+  document.getElementById("subTimeList").innerHTML=Object.keys(D.subs).map(k=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e293b"><span>${esc(k)}</span><b>${tf("stMins",{n:Math.floor((D.subs[k].sec||0)/60)})}</b></div>`).join("");
+  let b=[];if(D.pts>=50)b.push(t("b50"));if(D.pts>=150)b.push(t("b150"));if(Object.keys(D.act).length>=7)b.push(t("b7"));
+  document.getElementById("badgeBox").innerText=t("badgeLbl")+" "+(b.length?b.join(" • "):t("bKeep"));
+  openMod("statsMod");
+}
+function openSrch(){document.getElementById("srchInp").value="";document.getElementById("srchRes").innerHTML="";openMod("srchMod");setTimeout(()=>document.getElementById("srchInp").focus(),100)}
+function runSearch(){
+  let q=(document.getElementById("srchInp").value||"").toLowerCase().trim(),res=document.getElementById("srchRes");
+  if(!q){res.innerHTML="";return}let out=[];
+  Object.keys(D.subs||{}).forEach(s=>{
+    let sub=D.subs[s]||{};
+    (sub.tops||[]).forEach(x=>{if((x.t||"").toLowerCase().includes(q))out.push(`📌 [${s}] ${x.t}`)});
+    (sub.notes||[]).forEach(n=>{let tx=typeof n==="string"?n:(n.txt||"");if(tx.toLowerCase().includes(q))out.push(`📝 [${s}] ${tx.slice(0,55)}...`)});
+    (sub.cards||[]).forEach(c=>{if((c.q||"").toLowerCase().includes(q)||(c.a||"").toLowerCase().includes(q))out.push(`🗂️ [${s}] ${c.q} → ${c.a}`)});
+  });
+  res.innerHTML=out.length?out.map(x=>`<div class="row" style="font-size:12px">${esc(x)}</div>`).join(""):`<div style="color:var(--mut)">${t("noMatch")}</div>`;
+}
+let curImg="";
+function pickImg(inp){
+  let f=inp.files&&inp.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=e=>{
+    let im=new Image();
+    im.onload=()=>{
+      let c=document.createElement("canvas"),w=Math.min(900,im.width),h=Math.round(im.height*(w/im.width));
+      c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+      curImg=c.toDataURL("image/jpeg",0.75);
+      document.getElementById("imgPrev").src=curImg;
+      document.getElementById("imgPrevBox").style.display="flex";
+    };
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(f);inp.value="";
+}
+function clrImg(){curImg="";document.getElementById("imgPrevBox").style.display="none"}
+function cleanMath(s){
+  return String(s).replace(/\$\$/g,"").replace(/\$/g,"")
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,"($1 / $2)")
+    .replace(/\\sqrt\{([^{}]+)\}/g,"√($1)").replace(/\\sqrt/g,"√")
+    .replace(/\^\{2\}|\^2/g,"²").replace(/\^\{3\}|\^3/g,"³").replace(/\^\{([^{}]+)\}/g,"^($1)")
+    .replace(/\\int/g,"∫").replace(/\\sum/g,"∑").replace(/\\pi/g,"π").replace(/\\theta/g,"θ")
+    .replace(/\\alpha/g,"α").replace(/\\beta/g,"β").replace(/\\infty/g,"∞").replace(/\\times/g,"×")
+    .replace(/\\div/g,"÷").replace(/\\pm/g,"±").replace(/\\leq/g,"≤").replace(/\\geq/g,"≥")
+    .replace(/\\neq/g,"≠").replace(/\\rightarrow|\\to/g,"→").replace(/\\\\/g,"\n").replace(/[{}]/g,"");
+}
+function insSym(s){let i=document.getElementById("aiInp");i.value+=s;i.focus()}
+function aiChip(p){let i=document.getElementById("aiInp");i.value=p+i.value;i.focus()}
+function saveMod(){D.mod=document.getElementById("orMod").value;sv()}
+function saveGoal(){D.dGoal=Math.max(15,+document.getElementById("dGoalInp").value||180);sv()}
+function stopSpk(){try{if("speechSynthesis"in window)speechSynthesis.cancel()}catch(e){}}
+function spkTxt(tx){try{if("speechSynthesis"in window){stopSpk();let u=new SpeechSynthesisUtterance(tx);u.lang="en-IN";speechSynthesis.speak(u)}}catch(e){}}
+function voiceAsk(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert(t("voiceNo"));
+  try{let r=new SR();r.lang="en-IN";r.onresult=e=>{document.getElementById("aiInp").value=e.results[0][0].transcript;askOR()};r.start()}catch(e){alert(t("voiceNo"))}
+}
+function saveAiNote(b){let tx=decodeURIComponent(b.dataset.t);D.subs[D.cur].notes.unshift({txt:tx,tp:"note"});sv();renderNotes();b.innerText=t("savedOk")}
+function saveAiCards(b){
+  let tx=decodeURIComponent(b.dataset.t),cnt=0;
+  tx.split("\n").forEach(ln=>{let m=ln.match(/Q:\s*(.+?)\s*\|\s*A:\s*(.+)/i);if(m){D.subs[D.cur].cards.push({q:m[1],a:m[2],rev:false});cnt++}});
+  if(!cnt)D.subs[D.cur].cards.push({q:"AI Summary ("+D.cur+")",a:tx.slice(0,120),rev:false});
+  sv();renderCards();b.innerText=t("cardsOk");
+}
+function updStor(){
+  let bytes=new Blob([localStorage.getItem("st_v3")||""]).size;
+  document.getElementById("storStat").innerText=tf("storUsed",{a:(bytes/1024).toFixed(1),b:Math.round(bytes/5242880*100)});
+}
+function openSet(){
+  document.getElementById("keyInp").value=D.key||"";document.getElementById("dGoalInp").value=D.dGoal||180;
+  updStor();applyLang();openMod("setMod");
+}
+function expBackup(){
+  let safe=JSON.parse(JSON.stringify(D));safe.key="";
+  let a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(safe));
+  a.download="StudyTrack_Backup_"+dStr(0)+".json";a.click();
+}
+function impBackup(inp){
+  let f=inp.files&&inp.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=e=>{
+    try{
+      let j=JSON.parse(e.target.result);
+      if(j&&j.subs){j.key=D.key;D=j;migrate();sv();applyLang();renderAll();closeMod("setMod");alert(t("restored"))}
+      else alert(t("badFmt"));
+    }catch(err){alert(t("badJson"))}
+    inp.value="";
+  };
+  r.readAsText(f);
+}
+function pushNavState(){try{history.pushState({st:1},"")}catch(e){}}
+function showBackToast(msg){
+  let el=document.getElementById("bkToast");
+  if(!el){
+    el=document.createElement("div");el.id="bkToast";
+    el.style.cssText="position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid #334155;z-index:99;box-shadow:0 4px 12px rgba(0,0,0,.6)";
+    document.body.appendChild(el);
+  }
+  el.innerText=msg;el.style.display="block";
+  clearTimeout(el._tm);el._tm=setTimeout(()=>el.style.display="none",2000);
+}
+window.addEventListener("popstate",()=>{
+  if(adCdInt){cancelRevDel();pushNavState();return}
+  if(adLocked||document.getElementById("adMod").classList.contains("open")){pushNavState();return}
+  let openM=[...document.querySelectorAll(".mod.open")].filter(m=>m.id!=="onbMod");
+  if(openM.length){openM.forEach(m=>m.classList.remove("open"));pushNavState();return}
+  let curPg=document.querySelector(".pg.act");
+  if(curPg&&curPg.id!=="tab-sub"){goTab("sub");pushNavState();return}
+  let now=Date.now();
+  if(now-lastBackTs>2000){lastBackTs=now;showBackToast(t("backExit"));pushNavState()}
+});
+function openMod(id){document.getElementById(id).classList.add("open");pushNavState()}
+function closeMod(id){if(id==="adMod"&&adCdInt)return cancelRevDel();document.getElementById(id).classList.remove("open")}
+function swTab(tb,b){
+  document.querySelectorAll(".pg").forEach(p=>p.classList.remove("act"));
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("act"));
+  document.getElementById("tab-"+tb).classList.add("act");
+  b.classList.add("act");
+  if(tb==="gcal")renderGcal();
+  if(tb==="cal")renderPlan();
+  if(tb!=="sub")pushNavState();
+}
+function goTab(tb){swTab(tb,document.getElementById("nb-"+tb))}
+function renderAll(){chkMon();document.getElementById("ptsTxt").innerText=D.pts;document.getElementById("orMod").value=D.mod||"auto";updGoalUI();renderSub();renderPlan();renderNotes();renderCards();renderGcal()}
+</script>
+<script>
+const GBASE="https://generativelanguage.googleapis.com/v1beta/";
+let gList=null;
+const GL={
+getKey:["🔑 Get Free Gemini API Key (AI Studio)","🔑 ফ্রি Gemini API কী নাও (AI Studio)","🔑 फ़्री Gemini API की लो (AI Studio)"],
+orWeb:["🌐 Google AI Studio (Create API Key)","🌐 Google AI Studio (API কী বানাও)","🌐 Google AI Studio (API की बनाओ)"],
+aiReady:["Gemini AI ready! Photo/Camera upload works too.","Gemini AI তৈরি! ছবি/ক্যামেরা আপলোডও কাজ করে।","Gemini AI तैयार! फोटो/कैमरा अपलोड भी चलता है।"],
+needKey:["Tap ⚙️ Settings and paste your Gemini API key first.","আগে ⚙️ সেটিংসে গিয়ে Gemini API কী পেস্ট করো।","पहले ⚙️ सेटिंग्स में Gemini API की पेस्ट करो।"],
+gKeyBad:["Gemini key is not working. Create a NEW key in Google AI Studio and paste it in ⚙️ Settings.","Gemini কী কাজ করছে না। Google AI Studio-তে নতুন কী বানিয়ে ⚙️ সেটিংসে বসাও।","Gemini की काम नहीं कर रही। Google AI Studio में नई की बनाकर ⚙️ सेटिंग्स में डालो।"],
+gQuota:["Free limit reached for now. Wait a minute and try again.","ফ্রি লিমিট এখন শেষ। এক মিনিট পরে আবার চেষ্টা করো।","फ़्री लिमिट अभी खत्म। एक मिनट बाद फिर कोशिश करो।"],
+gNet:["Could not reach Gemini. Check your internet.","Gemini-তে পৌঁছানো যায়নি। ইন্টারনেট দেখো।","Gemini तक नहीं पहुँच सके। इंटरनेट देखो।"],
+gSlow:["Gemini is slow right now. Try again in a moment.","Gemini এখন ধীর। একটু পরে আবার চেষ্টা করো।","Gemini अभी धीमा है। थोड़ी देर बाद फिर कोशिश करो।"],
+gFail:["Gemini did not reply. Try again.","Gemini উত্তর দেয়নি। আবার চেষ্টা করো।","Gemini ने जवाब नहीं दिया। फिर कोशिश करो।"],
+emptyNone:["No topics yet. Type one above and tap +.","এখনও কোনো টপিক নেই। উপরে লিখে + চাপো।","अभी कोई टॉपिक नहीं। ऊपर लिखकर + दबाओ।"],
+emptyDue:["All topics done for today 🎉 Tap All to see them.","আজকের সব টপিক শেষ 🎉 সব দেখতে All চাপো।","आज के सारे टॉपिक पूरे 🎉 सब देखने के लिए All दबाओ।"],
+emptyWeak:["No weak topics.","কোনো দুর্বল টপিক নেই।","कोई कमज़ोर टॉपिक नहीं।"],
+bPaste:["📋 Paste Key","📋 কী পেস্ট করো","📋 की पेस्ट करो"],
+pasteHelp:["Could not read the clipboard. Long-press inside the box and tap Paste.","ক্লিপবোর্ড পড়া যায়নি। বক্সে আঙুল চেপে ধরে Paste চাপো।","क्लिपबोर्ड नहीं पढ़ा जा सका। बॉक्स में देर तक दबाकर Paste दबाओ।"],
+keySaved:["API key saved ✓","API কী সেভ হয়েছে ✓","API की सेव हो गई ✓"],
+bNewChat:["🧹 New Chat","🧹 নতুন চ্যাট","🧹 नई चैट"]
+};
+Object.keys(GL).forEach(k=>{I18N.en[k]=GL[k][0];I18N.bn[k]=GL[k][1];I18N.hi[k]=GL[k][2]});
+
+function gMig(){
+  if(/^sk-or/.test(D.key||""))D.key="";
+  if(D.mod==="gemini-flash-lite-latest")D.mod="gemini-3.5-flash-lite";
+  if(!/^(auto|gemini)/.test(D.mod||""))D.mod="auto";
+  if(!Array.isArray(D.chat))D.chat=[];
+}
+const _mg=migrate;migrate=function(){_mg();gMig()};
+
+function updPct(){
+  let s=D.subs[D.cur],tot=s.tops.length,dn=s.tops.filter(x=>x.d).length;
+  document.getElementById("pctTxt").innerText=(tot?Math.round(dn/tot*100):0)+"% ("+dn+"/"+tot+")";
+  let l=document.getElementById("topList");
+  if(!l.children.length)l.innerHTML=`<div style="color:var(--mut);font-size:12px;text-align:center;padding:16px 6px">${t(!tot?"emptyNone":D.filt==="weak"?"emptyWeak":"emptyDue")}</div>`;
+}
+const _rs=renderSub;renderSub=function(){_rs();updPct()};
+
+function saveKey(){D.key=document.getElementById("keyInp").value.replace(/[\s"']/g,"");gList=null;sv();closeMod("setMod");showBackToast(t("keySaved"))}
+
+async function gModels(){
+  if(gList)return gList;
+  try{
+    let r=await fetch(GBASE+"models?pageSize=200",{headers:{"x-goog-api-key":D.key}}),j=await r.json(),v=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1])||0;
+    gList=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/","")).filter(n=>/^gemini-.*flash/.test(n)&&!/image|tts|live|audio|embed|robot|computer|exp|thinking|omni|transcribe|translate|\d{3}$/.test(n))
+      .sort((a,b)=>v(b)-v(a)||/lite/.test(a)-/lite/.test(b)||/preview/.test(a)-/preview/.test(b));
+  }catch(e){gList=[]}
+  return gList;
+}
+async function gFetch(m,body,ms){
+  let c=window.AbortController?new AbortController():null,tm=c?setTimeout(()=>c.abort(),ms):0;
+  try{return await fetch(GBASE+"models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":D.key},body,signal:c?c.signal:undefined})}
+  finally{if(tm)clearTimeout(tm)}
+}
+function gHist(){
+  let h=(D.chat||[]).slice(-12);if(h.length%2)h=h.slice(1);
+  return h.map(m=>({role:m.r==="u"?"user":"model",parts:[{text:m.x}]}));
+}
+async function gAsk(q,img){
+  let sys=`You are a helpful CU B.Sc. tutor for ${D.cur}. NEVER use LaTeX backslashes (\\frac, \\sqrt, $$). Always write clean plain-text math symbols like (a/b), x², √, ∫, π, → with clear step-by-step lines. Reply in the same language as the student's question. Use the earlier conversation to understand follow-up questions.`;
+  let parts=[];
+  if(img)parts.push({inlineData:{mimeType:"image/jpeg",data:img.split(",")[1]}});
+  parts.push({text:q||"Solve this step-by-step clearly."});
+  let body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[...gHist(),{role:"user",parts}]});
+  let chain=[],err="",disc=false;
+  const add=m=>{if(m&&!chain.includes(m))chain.push(m)};
+  if(D.mod&&D.mod!=="auto")add(D.mod);
+  add("gemini-flash-latest");add("gemini-3.5-flash-lite");
+  for(let i=0;i<chain.length&&i<4;i++){
+    try{
+      let r=await gFetch(chain[i],body,img?35000:20000);
+      let j=await r.json().catch(()=>({}));
+      let ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+      if(r.ok&&ps){let out=ps.map(p=>p.text||"").join("").trim();if(out)return out}
+      let msg=(j.error&&j.error.message)||(j.promptFeedback&&j.promptFeedback.blockReason?"Blocked: "+j.promptFeedback.blockReason:"Empty reply");
+      if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(msg)))return "⚠️ "+t("gKeyBad");
+      err=r.status===429?t("gQuota"):msg;
+      if(!disc&&[400,404,429,503].includes(r.status)){disc=true;(await gModels()).slice(0,3).forEach(add)}
+    }catch(e){
+      if(e&&e.name==="AbortError"){err=t("gSlow");continue}
+      return "⚠️ "+t("gNet");
+    }
+  }
+  return "⚠️ "+(err||t("gFail"));
+}
+function chatU(q,img){return `<div style="margin:6px 0;color:#60a5fa"><b>${t("youLbl")}</b> ${esc(q)}${img?`<br><img src="${img}" style="max-height:110px;border-radius:8px;margin-top:4px">`:""}</div>`}
+function chatA(ans){let enc=encodeURIComponent(ans);return `<div style="margin:6px 0;white-space:pre-wrap"><b>AI:</b> ${esc(ans)}<div style="display:flex;gap:5px;margin-top:5px"><button class="pbtn" data-t="${enc}" onclick="saveAiNote(this)">${t("bSaveNote")}</button><button class="pbtn" data-t="${enc}" onclick="saveAiCards(this)">${t("bAddCards")}</button><button class="pbtn" data-t="${enc}" onclick="spkTxt(decodeURIComponent(this.dataset.t))">🔊</button></div></div>`}
+async function askOR(){
+  let inp=document.getElementById("aiInp"),q=inp.value.trim(),box=document.getElementById("chatBox");
+  if(!q&&!curImg)return;
+  if(!D.key)return alert(t("needKey"));
+  let img=curImg;clrImg();inp.value="";
+  let id="ld"+Date.now(),t0=Date.now(),qs=q||t("solveImg");
+  box.insertAdjacentHTML("beforeend",chatU(qs,img)+`<div id="${id}" style="margin:6px 0;color:var(--mut)">⏳ 0s</div>`);
+  box.scrollTop=box.scrollHeight;
+  let iv=setInterval(()=>{let e=document.getElementById(id);if(e)e.textContent="⏳ "+Math.floor((Date.now()-t0)/1000)+"s"},1000);
+  let raw=await gAsk(q,img);
+  clearInterval(iv);
+  let ld=document.getElementById(id);if(ld)ld.remove();
+  let ans=cleanMath(raw);
+  box.insertAdjacentHTML("beforeend",chatA(ans));
+  box.scrollTop=box.scrollHeight;
+  if(raw.indexOf("⚠️")!==0){
+    D.chat.push({r:"u",x:qs.slice(0,1500)},{r:"m",x:ans.slice(0,3000)});
+    if(D.chat.length>24)D.chat=D.chat.slice(-24);
+    sv();
+  }
+}
+function clearChat(){
+  D.chat=[];sv();
+  let box=document.getElementById("chatBox");
+  while(box.children.length>2)box.lastChild.remove();
+}
+
+document.getElementById("tplList").innerHTML=Object.keys(TPLS).map(k=>`<button class="btn out" style="margin-bottom:5px;text-align:left" onclick="addTplSub('${k}')">+ ${k}</button>`).join("");
+document.querySelectorAll('a[href*="openrouter.ai"]').forEach(a=>{a.href="https://aistudio.google.com/apikey"});
+(function(){
+  let st=document.createElement("style");
+  st.textContent="#aiMod .prow .pbtn{min-width:34px}";
+  document.head.appendChild(st);
+  let k=document.getElementById("keyInp");
+  k.type="text";k.placeholder="Gemini API key...";
+  k.setAttribute("autocomplete","off");k.setAttribute("autocapitalize","off");k.setAttribute("spellcheck","false");
+  k.style.setProperty("-webkit-text-security","disc");
+  let b=document.createElement("button");
+  b.className="btn out";b.style.marginBottom="8px";b.setAttribute("data-i","bPaste");b.textContent=t("bPaste");
+  b.onclick=async()=>{
+    try{let tx=await navigator.clipboard.readText();if(tx)k.value=tx.replace(/[\s"']/g,"")}
+    catch(e){k.focus();alert(t("pasteHelp"))}
+  };
+  k.after(b);
+  let nc=document.createElement("button");
+  nc.className="pbtn";nc.setAttribute("data-i","bNewChat");nc.textContent=t("bNewChat");nc.onclick=clearChat;
+  document.querySelector("#aiMod .prow").appendChild(nc);
+})();
+document.getElementById("orMod").innerHTML='<option value="auto">⚡ Auto (Gemini Flash)</option><option value="gemini-3.5-flash-lite">🪶 Gemini Flash-Lite (fast)</option>';
+setInterval(chkRoll,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkRoll()});
+pushNavState();
+gMig();sv();applyLang();renderAll();
+document.getElementById("chatBox").insertAdjacentHTML("beforeend",D.chat.map(m=>m.r==="u"?chatU(m.x):chatA(m.x)).join(""));
+if(!D.onb||!D.uname)openMod("onbMod");else syncLB(false);
+</script>
+<style>
+#clkFs{z-index:45;padding:0}
+#clkFs .mbox{width:100%;height:100%;max-height:100vh;border-radius:0;border:none;background:radial-gradient(circle at 50% 60%,#17305f 0%,#0b1630 52%,#05070c 100%);display:flex;flex-direction:column;padding:16px 16px 22px;position:relative;overflow:hidden}
+.fsTop{display:flex;gap:8px;align-items:flex-start}
+.fsChip{color:#7fb2ff;font-size:19px;font-weight:700;padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsTit{width:100%;background:none;border:none;border-bottom:1px solid #2b3d66;border-radius:0;color:#e2e8f0;font-size:19px;padding:8px 0;margin:4px 0 0;outline:none}
+.fsRound{width:46px;height:46px;border-radius:50%;border:1px solid #2b3d66;background:#101a33;color:#fff;font-size:19px;flex-shrink:0}
+.ringW{position:relative;width:min(84vw,360px);aspect-ratio:1;margin:auto;border-radius:50%;box-shadow:0 0 90px rgba(59,130,246,.2)}
+.ringW svg{width:100%;height:100%;display:block}
+.ringT{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+#fsTime{font-weight:800;color:#fff;text-shadow:0 0 26px rgba(96,165,250,.6)}
+#fsCap{color:#7fb2ff;font-size:16px;margin-top:6px}
+.fsGear{position:absolute;right:10px;top:57%;width:54px;height:54px;border-radius:14px;border:none;background:#0d1730;color:#9db4e0;font-size:26px}
+.fsBot{display:flex;gap:14px}
+.fsPill{flex:1;height:58px;border-radius:30px;border:1px solid #334155;background:#1b2130;color:#fff;font-size:20px;font-weight:700}
+.fsPill.st{background:#33151c;border-color:#7f1d1d;color:#fca5a5}
+.clkH{font-size:14px;font-weight:800;margin-bottom:4px}
+.clkBig{font-size:40px;font-weight:800;color:var(--grn);text-align:center;padding:10px 0;font-variant-numeric:tabular-nums;cursor:pointer}
+.clkBig.s{color:var(--amb)}
+</style>
+
+<div id="tab-clock" class="pg">
+  <div class="cd">
+    <div class="clkH" data-i="clkStudy">📖 Study Timer</div>
+    <div id="clkStudySub" style="font-size:12px;color:var(--mut)"></div>
+    <div id="clkStudyTime" class="clkBig" onclick="fsOpen('study')">00:00:00</div>
+    <div class="prow">
+      <button class="pbtn" id="clkStudyBtn" style="font-size:18px;padding:11px" onclick="togTimer()">▶</button>
+      <button class="pbtn" style="font-size:18px;padding:11px" onclick="rstTimer()">⏹</button>
+      <button class="pbtn" style="font-size:18px;padding:11px" onclick="fsOpen('study')">⤢</button>
+    </div>
+  </div>
+  <div class="cd">
+    <div class="clkH" data-i="clkSolve">⏳ Question Solving Timer</div>
+    <div id="clkSolveTime" class="clkBig s" onclick="fsOpen('solve')">05:00</div>
+    <label style="font-size:12px;color:var(--mut)" data-i="clkMin">Minutes (you decide):</label>
+    <input type="number" id="sMinInp" min="1" max="180" onchange="setSMin(this.value)">
+    <div class="prow" style="margin-top:0;margin-bottom:8px">
+      <button class="pbtn" onclick="setSMin(3)">3m</button>
+      <button class="pbtn" onclick="setSMin(5)">5m</button>
+      <button class="pbtn" onclick="setSMin(7)">7m</button>
+      <button class="pbtn" onclick="setSMin(10)">10m</button>
+      <button class="pbtn" onclick="setSMin(15)">15m</button>
+    </div>
+    <div class="prow">
+      <button class="pbtn" id="clkSolveBtn" style="font-size:18px;padding:11px" onclick="solveTog()">▶</button>
+      <button class="pbtn" style="font-size:18px;padding:11px" onclick="solveStop()">⏹</button>
+      <button class="pbtn" style="font-size:18px;padding:11px" onclick="fsOpen('solve')">⤢</button>
+    </div>
+  </div>
+</div>
+
+<div id="clkFs" class="mod"><div class="mbox">
+  <div class="fsTop">
+    <div style="flex:1;min-width:0">
+      <div id="fsChip" class="fsChip" onclick="fsChip()"></div>
+      <input id="fsTitleInp" class="fsTit" data-ip="phSess" placeholder="Add session title..." oninput="setTitle(this.value)" autocomplete="off">
+    </div>
+    <button class="fsRound" onclick="fsClose()">✕</button>
+    <button class="fsRound" id="fsRain" onclick="togNoise();fsRender()">🌧️</button>
+  </div>
+  <div class="ringW">
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#3b6bd6" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2.5 5"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#1d2f5c" stroke-width="12"/>
+      <circle id="fsArc" cx="100" cy="100" r="86" fill="none" stroke="#3b82f6" stroke-width="12" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" transform="rotate(-90 100 100)"/>
+      <circle id="fsDot" cx="100" cy="14" r="7" style="fill:#60a5fa;filter:drop-shadow(0 0 6px #60a5fa)"/>
+    </svg>
+    <div class="ringT"><div id="fsTime">00:00:00</div><div id="fsCap"></div></div>
+  </div>
+  <button class="fsGear" onclick="gearOpen()">⚙️</button>
+  <div class="fsBot">
+    <button class="fsPill" onclick="fsPause()"><span id="fsPauseI">⏸️</span> <span id="fsPauseT">Pause</span></button>
+    <button class="fsPill st" onclick="fsStop()">⏹️ <span data-i="clkStop">Stop</span></button>
+  </div>
+</div></div>
+
+<div id="clkSet" class="mod"><div class="mbox">
+  <h3 data-i="clkSetT">⚙️ Timer settings</h3>
+  <label style="font-size:12px;color:var(--mut)" data-i="clkMin">Minutes (you decide):</label>
+  <input type="number" id="gearMin" min="1" max="180">
+  <button class="btn" data-i="bSave" onclick="gearSave()">Save</button>
+  <button class="btn out" style="margin-top:7px" data-i="bCancel" onclick="closeMod('clkSet')">Cancel</button>
+</div></div>
+
+<script>
+const CL={
+nClock:["Clock","ক্লক","क्लॉक"],
+clkStudy:["📖 Study Timer","📖 পড়ার টাইমার","📖 पढ़ाई टाइमर"],
+clkSolve:["⏳ Question Solving Timer","⏳ প্রশ্ন সমাধানের টাইমার","⏳ सवाल हल करने का टाइमर"],
+clkMin:["Minutes (you decide):","মিনিট (তুমি ঠিক করো):","मिनट (तुम तय करो):"],
+clkDone:["⏰ Time's up!","⏰ সময় শেষ!","⏰ समय खत्म!"],
+clkSolveT:["Solve a question","একটা প্রশ্ন সমাধান","एक सवाल हल करो"],
+phSess:["Add session title...","সেশনের টাইটেল লেখো...","सेशन का टाइटल लिखो..."],
+bPause:["Pause","থামাও","रोको"],
+bResume:["Resume","চালাও","चालू करो"],
+clkStop:["Stop","শেষ","बंद"],
+ptEvery:["+1 pt every {n} mins","প্রতি {n} মিনিটে +১ পয়েন্ট","हर {n} मिनट में +1 पॉइंट"],
+solveCap:["{n} min limit","{n} মিনিটের সীমা","{n} मिनट की सीमा"],
+clkSetT:["⚙️ Timer settings","⚙️ টাইমার সেটিংস","⚙️ टाइमर सेटिंग्स"],
+bSave:["Save","সেভ","सेव"]
+};
+Object.keys(CL).forEach(k=>{I18N.en[k]=CL[k][0];I18N.bn[k]=CL[k][1];I18N.hi[k]=CL[k][2]});
+
+const PT_EVERY=2;
+function cMig(){
+  if(!(D.sMin>0))D.sMin=5;
+  if(typeof D.sTitle!=="string")D.sTitle="";
+  if(typeof D.qTitle!=="string")D.qTitle="";
+  if(!(D.ptAcc>=0))D.ptAcc=0;
+}
+cMig();
+const _mg2=migrate;migrate=function(){_mg2();cMig()};
+
+function ptAcc(m){
+  if(!PT_EVERY)return;
+  D.ptAcc+=m;let n=Math.floor(D.ptAcc/PT_EVERY);
+  if(n>0){D.ptAcc-=n*PT_EVERY;chkMon();D.pts+=n;sv();syncLB(false)}
+}
+const _la=logAct;logAct=function(m=0){_la(m);if(m>0){let s=D.subs[D.cur];if(s&&!s.isBrk)ptAcc(m)}};
+
+let sTot=D.sMin*60,sRem=sTot,sRun=false,sEnd=0,sInt=null,fsMode=null;
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+
+function setSMin(v){
+  v=Math.max(1,Math.min(180,Math.floor(+v)||5));D.sMin=v;sv();
+  if(!sRun){sTot=sRem=v*60}
+  clkRender();
+}
+function solveTog(){
+  if(sRun){sRun=false;clearInterval(sInt);sInt=null}
+  else{
+    if(sRem<=0)sRem=sTot=D.sMin*60;
+    sEnd=Date.now()+sRem*1000;sRun=true;sInt=setInterval(sTick,250);
+  }
+  clkRender();
+}
+function solveStop(){sRun=false;if(sInt){clearInterval(sInt);sInt=null}sTot=sRem=D.sMin*60;clkRender()}
+function sTick(){
+  if(!sRun)return;
+  sRem=Math.max(0,Math.ceil((sEnd-Date.now())/1000));
+  if(sRem<=0){
+    sRun=false;clearInterval(sInt);sInt=null;
+    try{playBell()}catch(e){}
+    showBackToast(t("clkDone"));
+    if(navigator.vibrate)navigator.vibrate([300,150,300]);
+  }
+  clkRender();
+}
+
+function clkRender(){
+  let el=document.getElementById("clkStudyTime");if(!el)return;
+  let s=D.subs[D.cur];
+  el.innerText=fmt(s.sec);
+  document.getElementById("clkStudySub").innerText=D.cur+(D.sTitle?" • "+D.sTitle:"");
+  document.getElementById("clkStudyBtn").innerText=run?"⏸":"▶";
+  document.getElementById("clkSolveTime").innerText=mmss(sRem);
+  document.getElementById("clkSolveBtn").innerText=sRun?"⏸":"▶";
+  let mi=document.getElementById("sMinInp");if(document.activeElement!==mi)mi.value=D.sMin;
+  fsRender();
+}
+function fsOpen(m){fsMode=m;openMod("clkFs");fsRender()}
+function fsClose(){fsMode=null;closeMod("clkFs")}
+function fsChip(){if(fsMode==="study")openSubMod()}
+function setTitle(v){if(fsMode==="study")D.sTitle=v;else D.qTitle=v;sv()}
+function fsRender(){
+  let box=document.getElementById("clkFs");
+  if(!fsMode||!box.classList.contains("open"))return;
+  let study=fsMode==="study",s=D.subs[D.cur],p,txt,cap,on;
+  if(study){let tot=Math.max(60,(s.tMin||25)*60);p=Math.min(1,s.sec/tot);txt=fmt(s.sec);cap=PT_EVERY?tf("ptEvery",{n:PT_EVERY}):"";on=run}
+  else{let tot=sTot||60;p=Math.max(0,Math.min(1,1-sRem/tot));txt=mmss(sRem);cap=tf("solveCap",{n:D.sMin});on=sRun}
+  const R=86,C=2*Math.PI*R,a=-Math.PI/2+p*2*Math.PI,col=study?"#3b82f6":(sRun&&sRem<=10?"#ef4444":"#f59e0b");
+  let arc=document.getElementById("fsArc"),dot=document.getElementById("fsDot");
+  arc.style.strokeDashoffset=C*(1-p);arc.style.stroke=col;
+  dot.setAttribute("cx",100+R*Math.cos(a));dot.setAttribute("cy",100+R*Math.sin(a));dot.style.fill=col;
+  let tx=document.getElementById("fsTime");tx.innerText=txt;tx.style.fontSize=study?"50px":"68px";
+  document.getElementById("fsCap").innerText=cap;
+  document.getElementById("fsChip").innerText=study?"● "+D.cur+" ›":"⏳ "+t("clkSolveT");
+  let ti=document.getElementById("fsTitleInp");if(document.activeElement!==ti)ti.value=study?D.sTitle:D.qTitle;
+  document.getElementById("fsPauseI").innerText=on?"⏸️":"▶️";
+  document.getElementById("fsPauseT").innerText=on?t("bPause"):t("bResume");
+  document.getElementById("fsRain").style.background=noiseNode?"#2d5bd8":"#101a33";
+}
+function fsPause(){if(fsMode==="study")togTimer();else solveTog()}
+function fsStop(){if(fsMode==="study")rstTimer();else solveStop();clkRender()}
+function gearOpen(){
+  document.getElementById("gearMin").value=fsMode==="study"?(D.subs[D.cur].tMin||25):D.sMin;
+  openMod("clkSet");
+}
+function gearSave(){
+  let v=Math.max(1,Math.min(180,Math.floor(+document.getElementById("gearMin").value)||5));
+  if(fsMode==="study")setPre(v,v,false);else setSMin(v);
+  closeMod("clkSet");clkRender();
+}
+
+const _tt=togTimer;togTimer=function(){_tt();clkRender()};
+const _ut=updTimerUI;updTimerUI=function(){_ut();clkRender()};
+const _ra=renderAll;renderAll=function(){_ra();clkRender()};
+const _sw=swTab;swTab=function(tb,b){_sw(tb,b);if(tb==="clock")clkRender()};
+
+(function(){
+  let b=document.createElement("button");b.id="nb-clock";
+  b.onclick=function(){swTab("clock",this)};
+  b.innerHTML='<span>⏱️</span><i data-i="nClock">Clock</i>';
+  document.getElementById("nb-notes").before(b);
+})();
+applyLang();clkRender();
+</script>
+<!-- ========== LOGIN SYSTEM START ========== -->
+<style>
+#auGate{display:none;position:fixed;inset:0;z-index:100;overflow-y:auto;padding:24px 18px;background:radial-gradient(circle at 50% 18%,#17305f 0%,#0b1630 40%,#05070c 75%)}
+#auGate.open{display:flex}
+.auBox{margin:auto;width:100%;max-width:360px;text-align:center}
+.auCard{background:var(--card);border:1px solid #263248;border-radius:18px;padding:16px;margin-top:14px}
+.auTabs{display:flex;gap:6px;margin-bottom:12px}
+.auTabs button{flex:1;padding:11px;border-radius:11px;border:1px solid #334155;background:var(--bg);color:#fff;font-weight:700;font-size:14px}
+#auMsg{font-size:13px;color:var(--amb);min-height:18px;margin-bottom:8px}
+</style>
+
+<div id="auGate"><div class="auBox">
+  <div class="prow" style="justify-content:center;margin:0 0 18px">
+    <button class="pbtn" onclick="setLang('en')">English</button>
+    <button class="pbtn" onclick="setLang('bn')">বাংলা</button>
+    <button class="pbtn" onclick="setLang('hi')">हिन्दी</button>
+  </div>
+  <div style="font-size:46px">🎓</div>
+  <h2>StudyTrack Pro</h2>
+  <div class="auCard">
+    <div class="auTabs">
+      <button id="auT-signup" data-i="auSign" onclick="auTab('signup')"></button>
+      <button id="auT-login" data-i="auLogin" onclick="auTab('login')"></button>
+    </div>
+    <input type="text" id="auName" data-ip="phName" maxlength="40">
+    <input type="tel" id="auPhoneInp" data-ip="auPh" inputmode="numeric" maxlength="16">
+    <div data-i="auDob" style="font-size:12px;color:var(--mut);text-align:left"></div>
+    <div style="display:flex;gap:6px"><select id="auD"></select><select id="auM"></select><select id="auY"></select></div>
+    <div id="auMsg"></div>
+    <button class="btn" id="auGo" onclick="auSubmit()"></button>
+    <button class="btn out" id="auX" style="margin-top:8px" data-i="bClose" onclick="auClose()"></button>
+  </div>
+</div></div>
+
+<script>
+const AU_KEY="st_auth";
+const AUL={
+auSign:["Sign Up","সাইন আপ","साइन अप"],
+auLogin:["Log In","লগ ইন","लॉग इन"],
+auPh:["10-digit mobile number","১০ সংখ্যার মোবাইল নাম্বার","10 अंकों का मोबाइल नंबर"],
+auBadPh:["Enter a valid 10-digit mobile number.","সঠিক ১০ সংখ্যার মোবাইল নাম্বার দাও।","सही 10 अंकों का मोबाइल नंबर डालो।"],
+auBadName:["Enter your name.","তোমার নাম লেখো।","अपना नाम लिखो।"],
+auDob:["Date of Birth:","জন্মতারিখ:","जन्म तारीख:"],
+auDay:["Day","দিন","दिन"],
+auMon:["Month","মাস","महीना"],
+auYear:["Year","সাল","साल"],
+auBadDob:["Select a correct date of birth.","সঠিক জন্মতারিখ বেছে নাও।","सही जन्म तारीख चुनो।"],
+auWrong:["Date of birth does not match.","জন্মতারিখ মিলছে না।","जन्म तारीख मेल नहीं खाती।"],
+auLock:["Too many wrong tries. Try again after 5 minutes.","অনেকবার ভুল হয়েছে। ৫ মিনিট পরে চেষ্টা করো।","बहुत बार गलत हुआ। 5 मिनट बाद कोशिश करो।"],
+auWait:["Please wait...","একটু অপেক্ষা করো...","थोड़ा इंतज़ार करो..."],
+auExists:["This number already exists. Please Log In.","এই নাম্বার আগে থেকেই আছে। লগ ইন করো।","यह नंबर पहले से मौजूद है। लॉग इन करो।"],
+auNone:["No account for this number. Please Sign Up.","এই নাম্বারে কোনো অ্যাকাউন্ট নেই। সাইন আপ করো।","इस नंबर पर कोई अकाउंट नहीं है। साइन अप करो।"],
+auNet:["Could not connect. Check your internet and try again.","কানেক্ট করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।","कनेक्ट नहीं हो सका। इंटरनेट देखकर फिर कोशिश करो।"],
+auOk:["Logged in ✓","লগ ইন হয়েছে ✓","लॉग इन हो गया ✓"],
+auOut:["🚪 Log Out","🚪 লগ আউট","🚪 लॉग आउट"],
+auLinkBtn:["📱 Add Mobile Number","📱 মোবাইল নাম্বার যুক্ত করো","📱 मोबाइल नंबर जोड़ो"],
+auAsk:["Do you want to log out?","লগ আউট করতে চাও?","लॉग आउट करना है?"],
+auNoSave:["Latest data could not be saved online. Log out anyway? Unsaved data will be lost.","শেষ ডেটা অনলাইনে সেভ হয়নি। তবুও লগ আউট করবে? সেভ না হওয়া ডেটা মুছে যাবে।","नया डेटा ऑनलाइन सेव नहीं हुआ। फिर भी लॉग आउट करें? बिना सेव डेटा मिट जाएगा।"],
+auReplace:["This account's saved data will replace the data on this phone. Continue?","এই অ্যাকাউন্টের সেভ করা ডেটা ফোনের বর্তমান ডেটার জায়গায় বসবে। চালিয়ে যাবে?","इस अकाउंट का सेव डेटा फोन के मौजूदा डेटा की जगह लेगा। जारी रखें?"]
+};
+Object.keys(AUL).forEach(k=>{I18N.en[k]=AUL[k][0];I18N.bn[k]=AUL[k][1];I18N.hi[k]=AUL[k][2]});
+
+let auAuth=null,auMode="signup",auLink=false,auBusy=false,auLast="";
+try{auAuth=JSON.parse(localStorage.getItem(AU_KEY)||"null")}catch(e){}
+
+const au$=id=>document.getElementById(id);
+function auPhone(v){
+  let p=String(v).replace(/\D/g,"");
+  if(p.length===12&&p.startsWith("91"))p=p.slice(2);
+  if(p.length===11&&p.startsWith("0"))p=p.slice(1);
+  return /^[6-9]\d{9}$/.test(p)?p:"";
+}
+function auFill(){
+  [["auD","auDay",1,31],["auM","auMon",1,12],["auY","auYear",new Date().getFullYear()-5,1950]].forEach(([id,k,a,b])=>{
+    let e=au$(id),v=e.value,step=a<=b?1:-1,h=`<option value="">${t(k)}</option>`;
+    for(let i=a;i!==b+step;i+=step)h+=`<option value="${i}">${i}</option>`;
+    e.innerHTML=h;e.value=v;
+  });
+}
+function auDobVal(){
+  let d=+au$("auD").value,m=+au$("auM").value,y=+au$("auY").value;
+  if(!d||!m||!y||new Date(y,m-1,d).getDate()!==d)return "";
+  return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+}
+/* 5 bar bhul hole 5 minute lock */
+function auTries(){try{return JSON.parse(localStorage.getItem("st_try"))||{n:0,until:0}}catch(e){return{n:0,until:0}}}
+function auFail(){let x=auTries();x.n++;if(x.n>=5)x={n:0,until:Date.now()+3e5};localStorage.setItem("st_try",JSON.stringify(x))}
+async function auReq(phone,opt={}){
+  let c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);
+  try{
+    let r=await fetch(`${FB_URL}/users/${phone}.json`,{...opt,signal:c.signal});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }finally{clearTimeout(tm)}
+}
+/* API key ar AI chat online e jay na */
+function auPack(extra={}){
+  let c={...D,...extra};delete c.key;delete c.chat;
+  return JSON.stringify(c);
+}
+function auMsg(k){au$("auMsg").textContent=k?t(k):""}
+function auTab(m){
+  auMode=m;
+  au$("auName").style.display=m==="signup"?"block":"none";
+  ["signup","login"].forEach(x=>au$("auT-"+x).style.background=x===m?"var(--pri)":"var(--bg)");
+  let g=au$("auGo");g.dataset.i=m==="signup"?"auSign":"auLogin";g.textContent=t(g.dataset.i);
+  auFill();auMsg("");
+}
+function auOpen(link){
+  auLink=link;
+  closeMod("onbMod");closeMod("setMod");
+  au$("auX").style.display=link?"block":"none";
+  au$("auName").value=link?(D.uname||""):"";
+  au$("auGate").classList.add("open");
+  applyLang();auTab("signup");
+  if(link)pushNavState();
+}
+function auClose(){au$("auGate").classList.remove("open")}
+
+async function auSubmit(){
+  if(auBusy)return;
+  let mode=auMode,phone=auPhone(au$("auPhoneInp").value),name=au$("auName").value.trim();
+  if(mode==="signup"&&!name)return auMsg("auBadName");
+  if(!phone)return auMsg("auBadPh");
+  let dob=auDobVal();
+  if(!dob)return auMsg("auBadDob");
+  if(mode==="login"&&Date.now()<auTries().until)return auMsg("auLock");
+  auBusy=true;au$("auGo").disabled=true;auMsg("auWait");
+  try{
+    let rec=await auReq(phone);
+    if(mode==="signup"){
+      if(rec){auTab("login");auMsg("auExists");return}
+      let prof={uname:name,ucls:D.ucls||"Student",onb:true};
+      await auReq(phone,{method:"PUT",body:JSON.stringify({name,phone,dob,uid:D.uid,created:Date.now(),updated:Date.now(),data:auPack(prof)})});
+      Object.assign(D,prof);
+    }else{
+      if(!rec){auTab("signup");auMsg("auNone");return}
+      if(rec.dob&&rec.dob!==dob){auFail();auMsg("auWrong");return}
+      if(!rec.dob)await auReq(phone,{method:"PATCH",body:JSON.stringify({dob})});
+      localStorage.removeItem("st_try");
+      if(auLink&&!confirm(t("auReplace"))){auMsg("");return}
+      let saved=null;
+      try{saved=JSON.parse(rec.data||"null")}catch(e){}
+      if(run)togTimer();
+      if(saved&&saved.subs){saved.key=D.key;saved.chat=[];saved.lang=D.lang;D=saved;migrate()}
+      D.uid=rec.uid||D.uid;D.uname=D.uname||rec.name||"Student";D.ucls=D.ucls||"Student";D.onb=true;
+    }
+    auDone(phone);
+  }catch(e){auMsg("auNet")}
+  finally{auBusy=false;au$("auGo").disabled=false}
+}
+function auDone(phone){
+  auAuth={phone};
+  try{localStorage.setItem(AU_KEY,JSON.stringify(auAuth))}catch(e){}
+  sv();applyLang();renderAll();auClose();closeMod("onbMod");syncLB(false);
+  showBackToast(t("auOk"));
+}
+async function auPush(){
+  if(!auAuth||!auAuth.phone||!D.onb)return false;
+  let data=auPack();
+  if(data===auLast)return true;
+  try{
+    await auReq(auAuth.phone,{method:"PATCH",body:JSON.stringify({name:D.uname,uid:D.uid,updated:Date.now(),data})});
+    auLast=data;return true;
+  }catch(e){return false}
+}
+async function auLogout(){
+  if(!confirm(t("auAsk")))return;
+  if(run)togTimer();
+  if(typeof solveStop==="function")solveStop();
+  if(!(await auPush())&&!confirm(t("auNoSave")))return;
+  auAuth=null;
+  localStorage.setItem("st_lang",D.lang);
+  localStorage.removeItem(AU_KEY);
+  localStorage.removeItem("st_v3");
+  location.reload();
+}
+
+const _al=applyLang;applyLang=function(){_al();if(au$("auGate").classList.contains("open"))auFill()};
+
+/* Settings e Log Out button */
+(function(){
+  let b=document.createElement("button");
+  b.id="auSetBtn";b.className="btn out";b.style.marginTop="8px";
+  let box=document.querySelector("#setMod .mbox");
+  box.insertBefore(b,box.lastElementChild);
+})();
+const _os=openSet;openSet=function(){
+  let b=au$("auSetBtn"),on=!!(auAuth&&auAuth.phone);
+  b.dataset.i=on?"auOut":"auLinkBtn";
+  b.style.color=on?"var(--red)":"var(--txt)";
+  b.onclick=on?auLogout:()=>auOpen(true);
+  _os();
+};
+window.addEventListener("popstate",()=>{if(auLink)auClose()});
+setInterval(auPush,60000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)auPush()});
+
+/* Shudhu notun install / delete kore abar install / logout er por page asbe */
+if(!D.onb||!D.uname){
+  let l=localStorage.getItem("st_lang");if(l&&I18N[l])D.lang=l;
+  auOpen(false);
+}else auPush();
+</script>
+<!-- ========== LOGIN SYSTEM END ========== -->
+<!-- ========== HERO LEVEL SYSTEM START ========== -->
+<style>
+.hero{--hc:#94a3b8;display:flex;align-items:center;gap:12px;padding:11px;border-radius:18px;border:1.5px solid var(--hc);background:linear-gradient(120deg,rgba(30,41,82,.92),rgba(10,16,34,.92));box-shadow:0 0 18px -4px var(--hc);cursor:pointer;text-align:left}
+.heroPic{width:72px;height:72px;border-radius:50%;border:3px solid var(--hc);object-fit:cover;flex-shrink:0;box-shadow:0 0 16px var(--hc);background:#0f172a}
+.heroInfo{flex:1;min-width:0}
+.heroLv{font-size:17px;font-weight:800;color:var(--hc)}
+.heroName{font-size:12px;color:#e2e8f0}
+.heroBar{height:8px;border-radius:8px;background:#1e293b;overflow:hidden;margin:6px 0 4px}
+.heroBar div{height:100%;width:0;background:var(--hc);transition:width .5s}
+.heroTxt{font-size:11px;color:#94a3b8}
+#clkFs .hero{margin-top:12px;flex-shrink:0}
+#clkFs .mbox{overflow-y:auto}
+#clkFs .ringW{width:min(84vw,360px,44vh);flex-shrink:0}
+#heroMod,#heroUp{z-index:60}
+.heroBig{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid var(--hc);box-shadow:0 0 34px var(--hc);margin:12px auto;display:block;background:#0f172a}
+.heroPick{width:100%;height:62px;object-fit:contain}
+#heroUp .mbox{text-align:center;animation:heroPop .5s}
+@keyframes heroPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+</style>
+
+<div id="heroMod" class="mod"><div class="mbox" style="text-align:center">
+  <h3 data-i="hrT"></h3>
+  <div id="heroView"></div>
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+    <button class="btn out" onclick="heroDef('ninja')"><img id="hrPickN" class="heroPick" alt=""><div data-i="hrNinja"></div></button>
+    <button class="btn out" onclick="heroDef('girl')"><img id="hrPickG" class="heroPick" alt=""><div data-i="hrGirl"></div></button>
+  </div>
+  <label class="btn" style="display:block;margin:0"><span data-i="hrGal"></span><input type="file" accept="image/*" style="position:fixed;top:-999px;opacity:0" onchange="heroImg(this)"></label>
+  <button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('heroMod')"></button>
+</div></div>
+
+<div id="heroUp" class="mod"><div class="mbox">
+  <div id="heroUpBody"></div>
+  <button class="btn" style="background:var(--grn)" data-i="hrOk" onclick="closeMod('heroUp')"></button>
+</div></div>
+
+<script>
+const HRL={
+hrT:["🦸 My Character","🦸 আমার ক্যারেক্টার","🦸 मेरा कैरेक्टर"],
+hrNinja:["Ninja","নিনজা","निंजा"],
+hrGirl:["Girl","মেয়ে","लड़की"],
+hrGal:["🖼️ Choose Photo from Gallery","🖼️ গ্যালারি থেকে ফটো দাও","🖼️ गैलरी से फोटो चुनो"],
+hrOk:["Awesome! 🚀","দারুণ! 🚀","बढ़िया! 🚀"],
+hrLv:["Level {n}","লেভেল {n}","लेवल {n}"],
+hrNext:["{a} left for Level {n}","লেভেল {n}-এর জন্য আর {a}","लेवल {n} के लिए {a} बाकी"],
+hrTotal:["Total study: {a}","মোট পড়া: {a}","कुल पढ़ाई: {a}"],
+hrMax:["👑 MAX LEVEL","👑 সর্বোচ্চ লেভেল","👑 अधिकतम लेवल"],
+hrUpT:["🎉 Level Up!","🎉 লেভেল আপ!","🎉 लेवल अप!"],
+hrCong:["🏆 Congratulations!","🏆 অভিনন্দন!","🏆 बधाई हो!"],
+hrCongS:["Your character reached MAX Level 10!","তোমার ক্যারেক্টার সর্বোচ্চ লেভেল ১০-এ পৌঁছেছে!","तुम्हारा कैरेक्टर अधिकतम लेवल 10 पर पहुँच गया!"],
+hrBad:["This photo could not be opened.","এই ফটোটা খোলা গেল না।","यह फोटो नहीं खुल सकी।"],
+hrNames:["Beginner,Learner,Fighter,Warrior,Expert,Master,Champion,Hero,Legend,Study King","নবীন,শিক্ষার্থী,যোদ্ধা,বীর,দক্ষ,ওস্তাদ,চ্যাম্পিয়ন,হিরো,কিংবদন্তি,পড়ার রাজা","नया,शिक्षार्थी,फाइटर,योद्धा,एक्सपर्ट,मास्टर,चैंपियन,हीरो,लीजेंड,पढ़ाई का राजा"]
+};
+Object.keys(HRL).forEach(k=>{I18N.en[k]=HRL[k][0];I18N.bn[k]=HRL[k][1];I18N.hi[k]=HRL[k][2]});
+
+/* Kon level e pouchate MOT koto ghonta lagbe (Level 1 theke 10) */
+const HR_HRS=[0,2,5,9,14,20,27,35,44,54];
+const HR_COL=["#94a3b8","#22c55e","#14b8a6","#38bdf8","#3b82f6","#8b5cf6","#d946ef","#f43f5e","#f97316","#facc15"];
+
+const heroSvg=b=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+b+'</svg>');
+const HR_DEF={
+ninja:heroSvg('<rect width="100" height="100" fill="#172554"/><circle cx="76" cy="22" r="13" fill="#fde68a"/><path d="M18 100Q22 72 50 72T82 100Z" fill="#111827"/><circle cx="50" cy="48" r="29" fill="#1f2937"/><rect x="27" y="39" width="46" height="18" rx="9" fill="#f2c49b"/><ellipse cx="40" cy="48" rx="4" ry="5" fill="#111827"/><ellipse cx="60" cy="48" rx="4" ry="5" fill="#111827"/><path d="M32 39l14 4M68 39l-14 4" stroke="#111827" stroke-width="3"/><rect x="22" y="27" width="56" height="9" rx="4" fill="#ef4444"/><path d="M23 31L6 24l8 12-9 9 19-9Z" fill="#ef4444"/><path d="M34 76l16 14 16-14" fill="none" stroke="#ef4444" stroke-width="5"/>'),
+girl:heroSvg('<rect width="100" height="100" fill="#4c1d95"/><path d="M20 82Q12 18 50 17T80 82Z" fill="#3b1f14"/><path d="M20 100Q24 76 50 76T80 100Z" fill="#ec4899"/><rect x="44" y="66" width="12" height="14" fill="#eab08a"/><circle cx="50" cy="50" r="23" fill="#f6c7a1"/><path d="M26 49Q27 24 52 25Q73 27 75 49Q62 45 55 33Q45 47 26 49Z" fill="#3b1f14"/><circle cx="41" cy="54" r="3.5" fill="#1f2937"/><circle cx="59" cy="54" r="3.5" fill="#1f2937"/><circle cx="35" cy="61" r="3.5" fill="#fb7185" opacity=".6"/><circle cx="65" cy="61" r="3.5" fill="#fb7185" opacity=".6"/><path d="M43 63Q50 69 57 63" fill="none" stroke="#9f1239" stroke-width="2.5" stroke-linecap="round"/><path d="M68 25l11-7v15l-11-5-9 7V20Z" fill="#facc15"/>')
+};
+
+function heroMig(){
+  if(!(D.heroSec>=0))D.heroSec=0;
+  if(!HR_DEF[D.heroChar])D.heroChar="ninja";
+  if(typeof D.heroPhoto!=="string")D.heroPhoto="";
+  if(!(D.heroSeen>=1))D.heroSeen=heroLevel();
+}
+function heroLevel(){let n=1;HR_HRS.forEach((h,i)=>{if((D.heroSec||0)>=h*3600)n=i+1});return n}
+function heroDur(s){s=Math.max(0,Math.ceil(s/60));let h=Math.floor(s/60),m=s%60;return(h?h+"h ":"")+m+"m"}
+function heroSrc(){return D.heroPhoto||HR_DEF[D.heroChar]}
+const _mgH=migrate;migrate=function(){_mgH();heroMig()};
+heroMig();
+
+const heroHTML=`<img class="heroPic" alt=""><div class="heroInfo"><div class="heroLv"></div><div class="heroName"></div><div class="heroBar"><div></div></div><div class="heroTxt hrA"></div><div class="heroTxt hrB"></div></div>`;
+function heroMake(){let e=document.createElement("div");e.className="hero";e.innerHTML=heroHTML;e.onclick=heroOpen;return e}
+(function(){
+  let a=heroMake();a.style.marginBottom="11px";
+  document.getElementById("tab-clock").prepend(a);
+  document.querySelector("#clkFs .ringW").before(heroMake());
+})();
+
+function heroRender(){
+  let n=heroLevel(),sec=D.heroSec,max=n>=10,from=HR_HRS[n-1]*3600,to=max?from:HR_HRS[n]*3600,src=heroSrc();
+  document.querySelectorAll(".hero").forEach(e=>{
+    e.style.setProperty("--hc",HR_COL[n-1]);
+    let im=e.querySelector("img");if(im.getAttribute("src")!==src)im.src=src;
+    e.querySelector(".heroLv").textContent=tf("hrLv",{n})+" "+"⭐".repeat(Math.ceil(n/2));
+    e.querySelector(".heroName").textContent=t("hrNames").split(",")[n-1];
+    e.querySelector(".heroBar div").style.width=(max?100:Math.min(100,(sec-from)/(to-from)*100))+"%";
+    e.querySelector(".hrA").textContent=max?t("hrMax"):tf("hrNext",{n:n+1,a:heroDur(to-sec)});
+    e.querySelector(".hrB").textContent=tf("hrTotal",{a:heroDur(Math.floor(sec/60)*60)});
+  });
+}
+function heroCard(title,sub){
+  let n=heroLevel();
+  return `<div style="--hc:${HR_COL[n-1]}"><h2>${title}</h2><img class="heroBig" src="${esc(heroSrc())}" alt=""><div class="heroLv">${tf("hrLv",{n})} • ${t("hrNames").split(",")[n-1]}</div><div style="margin:6px 0 12px;font-size:13px">${sub}</div></div>`;
+}
+function heroCheck(){
+  let n=heroLevel();
+  if(n<=D.heroSeen)return;
+  D.heroSeen=n;sv();
+  let max=n>=10;
+  document.getElementById("heroUpBody").innerHTML=heroCard(t(max?"hrCong":"hrUpT"),max?t("hrCongS"):tf("hrTotal",{a:heroDur(Math.floor(D.heroSec/60)*60)}));
+  openMod("heroUp");
+  try{playBell()}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
+}
+function heroOpen(){
+  document.getElementById("hrPickN").src=HR_DEF.ninja;
+  document.getElementById("hrPickG").src=HR_DEF.girl;
+  heroView();openMod("heroMod");
+}
+function heroView(){document.getElementById("heroView").innerHTML=heroCard("","")}
+function heroDef(c){D.heroChar=c;D.heroPhoto="";sv();heroView();heroRender()}
+function heroImg(inp){
+  let f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  let url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    let c=document.createElement("canvas"),s=Math.min(im.width,im.height);
+    c.width=c.height=320;
+    c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);
+    D.heroPhoto=c.toDataURL("image/jpeg",0.75);
+    URL.revokeObjectURL(url);sv();heroView();heroRender();
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);alert(t("hrBad"))};
+  im.src=url;
+}
+
+/* Shudhu study timer cholle time jog hobe (break er time noy) */
+let heroLast=Date.now(),heroSaved=0;
+function heroTick(){
+  let now=Date.now(),s=D.subs[D.cur];
+  if(run&&s&&!s.isBrk){
+    D.heroSec+=Math.max(0,now-heroLast)/1000;
+    if(now-heroSaved>10000){heroSaved=now;sv()}
+    heroCheck();heroRender();
+  }
+  heroLast=now;
+}
+setInterval(heroTick,1000);
+const _ttH=togTimer;togTimer=function(){heroTick();_ttH();heroLast=Date.now();sv();heroRender()};
+const _ckH=clkRender;clkRender=function(){
+  if(!sRun&&sRem===sTot&&sTot!==D.sMin*60)sTot=sRem=D.sMin*60;
+  _ckH();
+};
+const _raH=renderAll;renderAll=function(){_raH();heroRender()};
+applyLang();clkRender();heroRender();
+</script>
+<!-- ========== HERO LEVEL SYSTEM END ========== -->
+<!-- ===== PART 8: STREAK + EXAM CARD ===== -->
+<style>
+.hxCard{background:var(--card);border:1px solid #1e293b;border-radius:16px;padding:12px 14px;margin-bottom:11px}
+.hxDots{display:flex;gap:5px;margin-top:8px}.hxDots i{flex:1;height:8px;border-radius:6px;background:#1e293b}.hxDots i.on{background:var(--amb)}
+#hxBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+#hxBtns button{background:var(--card);border:1px solid #263248;color:#fff;border-radius:13px;padding:11px 4px;font-size:12px;font-weight:700}
+</style>
+<script>
+function addL(o){Object.keys(o).forEach(k=>{I18N.en[k]=o[k][0];I18N.bn[k]=o[k][1];I18N.hi[k]=o[k][2]})}
+addL({
+stkT:["🔥 {n}-day streak","🔥 টানা {n} দিন","🔥 लगातार {n} दिन"],
+stkBest:["Best: {n} days","সেরা: {n} দিন","सबसे अच्छा: {n} दिन"],
+stkNone:["Study today to start a streak!","আজ পড়ে স্ট্রিক শুরু করো!","आज पढ़कर स्ट्रीक शुरू करो!"],
+exT:["⏳ {n}: {d} days left","⏳ {n}: আর {d} দিন","⏳ {n}: {d} दिन बाकी"],
+exNeed:["Finish {a} topics/day ({b} left)","রোজ {a}টা টপিক শেষ করো (বাকি {b}টা)","रोज़ {a} टॉपिक पूरे करो ({b} बाकी)"],
+exToday:["Exam is today! 💪","আজই পরীক্ষা! 💪","आज ही परीक्षा! 💪"],
+exAll:["All topics done 🎉","সব টপিক শেষ 🎉","सारे टॉपिक पूरे 🎉"]
+});
+function hxSt(k){let a=D.act[k];return !!a&&(typeof a==="number"?a>0:(a.m>=1||a.c>=1))}
+function hxStreak(){let n=0,i=hxSt(dStr(0))?0:1;while(i<400&&hxSt(dStr(-i))){n++;i++}return n}
+(function(){
+  let b=document.createElement("div");b.id="hxBox";
+  let c=document.createElement("div");c.id="hxBtns";
+  let a=document.getElementById("homeRevBanner");a.after(b);b.after(c);
+})();
+function hxBtn(k,fn){let b=document.createElement("button");b.setAttribute("data-i",k);b.textContent=t(k);b.onclick=fn;document.getElementById("hxBtns").appendChild(b)}
+function hxRender(){
+  let n=hxStreak(),best=Math.max(D.bestStk||0,n);
+  if(best>(D.bestStk||0)){D.bestStk=best;sv()}
+  let dots="";for(let i=6;i>=0;i--)dots+=`<i class="${hxSt(dStr(-i))?"on":""}"></i>`;
+  let h=`<div class="hxCard"><b>${n?tf("stkT",{n}):t("stkNone")}</b> <span style="font-size:11px;color:var(--mut)">• ${tf("stkBest",{n:best})}</span><div class="hxDots">${dots}</div></div>`;
+  let k=dStr(0),ex=D.exams.filter(e=>e.d>=k).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  if(ex){
+    let dl=Math.ceil((new Date(ex.d)-new Date(k))/864e5),rem=0;
+    Object.values(D.subs).forEach(s=>rem+=s.tops.filter(x=>!x.d).length);
+    let msg=!rem?t("exAll"):dl<=0?t("exToday"):tf("exNeed",{a:Math.ceil(rem/dl),b:rem});
+    h+=`<div class="hxCard"><b>${tf("exT",{n:esc(ex.n),d:dl})}</b><div style="font-size:12px;color:var(--mut);margin-top:4px">${msg}</div></div>`;
+  }
+  document.getElementById("hxBox").innerHTML=h;
+}
+const _rsX=renderSub;renderSub=function(){_rsX();hxRender()};
+applyLang();hxRender();
+</script>
+<!-- ===== PART 9: MONTHLY REPORT ===== -->
+<div id="rpMod" class="mod"><div class="mbox"><h3 data-i="rpT"></h3><div id="rpBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('rpMod')"></button></div></div>
+<script>
+addL({
+rpBtn:["📈 Report","📈 রিপোর্ট","📈 रिपोर्ट"],
+rpT:["📈 Monthly Report","📈 মাসিক রিপোর্ট","📈 मासिक रिपोर्ट"],
+rpTime:["Study time","মোট পড়া","कुल पढ़ाई"],
+rpDays:["Days studied","পড়ার দিন","पढ़ाई के दिन"],
+rpTops:["Topics done","শেষ করা টপিক","पूरे टॉपिक"],
+rpSub:["Time by subject","বিষয় অনুযায়ী সময়","विषय के अनुसार समय"],
+rpBehind:["🐢 Falling behind: {s} ({p}% done)","🐢 পিছিয়ে: {s} ({p}% শেষ)","🐢 पीछे: {s} ({p}% पूरा)"],
+rpNote:["Subject time is counted from now on.","বিষয়ের সময় এখন থেকে গোনা শুরু।","विषय का समय अब से गिना जाएगा।"]
+});
+function rpMig(){if(!D.sm||typeof D.sm!=="object")D.sm={}}
+rpMig();const _mgR=migrate;migrate=function(){_mgR();rpMig()};
+const _laR=logAct;logAct=function(m=0){if(m>0){let k=mKey();D.sm[k]=D.sm[k]||{};D.sm[k][D.cur]=(D.sm[k][D.cur]||0)+m}_laR(m)};
+const rpFmt=m=>(m>=60?Math.floor(m/60)+"h ":"")+Math.round(m%60)+"m";
+function rpOpen(){
+  let mk=mKey(),tot=0,days=0;
+  Object.keys(D.act).forEach(k=>{if(k.slice(0,7)!==mk)return;let a=D.act[k];if(a&&a.m)tot+=a.m;if(hxSt(k))days++});
+  let done=0;
+  Object.values(D.subs).forEach(s=>s.tops.forEach(x=>{if(x.doneAt){let d=new Date(x.doneAt);if(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===mk)done++}}));
+  let sm=Object.entries(D.sm[mk]||{}).sort((a,b)=>b[1]-a[1]),mx=sm.length?sm[0][1]:1,low=null;
+  Object.entries(D.subs).forEach(([n,s])=>{if(!s.tops.length)return;let p=Math.round(s.tops.filter(x=>x.d).length/s.tops.length*100);if(!low||p<low.p)low={n,p}});
+  document.getElementById("rpBody").innerHTML=
+  `<div style="font-size:12px;color:var(--mut)">${mk}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;text-align:center">`+
+  [[t("rpTime"),rpFmt(tot)],[t("rpDays"),days],[t("rpTops"),done]].map(x=>`<div class="hxCard" style="margin:0;padding:8px 4px"><b style="font-size:16px">${x[1]}</b><div style="font-size:10px;color:var(--mut)">${esc(x[0])}</div></div>`).join("")+
+  `</div><div style="font-weight:700;font-size:13px">${t("rpSub")}</div>`+
+  (sm.length?sm.map(([n,m])=>`<div style="margin-top:7px;font-size:12px;display:flex;justify-content:space-between"><span>${esc(n)}</span><b>${rpFmt(m)}</b></div><div class="pbar" style="margin-top:3px"><div class="pfill" style="width:${Math.round(m/mx*100)}%"></div></div>`).join(""):`<div style="font-size:12px;color:var(--mut)">${t("rpNote")}</div>`)+
+  (low?`<div style="margin-top:12px;color:var(--amb);font-size:13px">${tf("rpBehind",{s:esc(low.n),p:low.p})}</div>`:"");
+  openMod("rpMod");
+}
+hxBtn("rpBtn",rpOpen);applyLang();
+</script>
+<!-- ===== PART 10: AI QUIZ ===== -->
+<div id="qzMod" class="mod"><div class="mbox"><h3 data-i="qzBtn"></h3><div id="qzBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('qzMod')"></button></div></div>
+<script>
+addL({
+qzBtn:["🤖 AI Quiz","🤖 AI কুইজ","🤖 AI क्विज़"],
+qzMake:["Making questions...","প্রশ্ন বানানো হচ্ছে...","सवाल बन रहे हैं..."],
+qzBad:["Could not make the quiz. Try again.","কুইজ বানানো যায়নি। আবার চেষ্টা করো।","क्विज़ नहीं बन सका। फिर कोशिश करो।"],
+qzNext:["Next ➜","পরের ➜","अगला ➜"],
+qzScore:["Score: {a}/{b}","স্কোর: {a}/{b}","स्कोर: {a}/{b}"],
+qzPts:["+{n} pts added","+{n} পয়েন্ট যোগ হয়েছে","+{n} पॉइंट जुड़े"],
+qzAgain:["🔄 New Quiz","🔄 নতুন কুইজ","🔄 नया क्विज़"],
+qzQ:["Question {a}/{b}","প্রশ্ন {a}/{b}","सवाल {a}/{b}"]
+});
+let qz=null;
+const qzSet=h=>{document.getElementById("qzBody").innerHTML=h};
+async function qzAsk(pr){
+  let body=JSON.stringify({contents:[{role:"user",parts:[{text:pr}]}],generationConfig:{responseMimeType:"application/json"}});
+  let chain=["gemini-flash-latest","gemini-3.5-flash-lite"],disc=false,err="";
+  for(let i=0;i<chain.length&&i<4;i++){
+    try{
+      let r=await gFetch(chain[i],body,30000),j=await r.json().catch(()=>({}));
+      let ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+      if(r.ok&&ps)return{ok:ps.map(p=>p.text||"").join("")};
+      let msg=(j.error&&j.error.message)||"";
+      if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(msg)))return{err:t("gKeyBad")};
+      err=r.status===429?t("gQuota"):msg;
+      if(!disc&&[400,404,429,503].includes(r.status)){disc=true;(await gModels()).slice(0,3).forEach(m=>{if(!chain.includes(m))chain.push(m)})}
+    }catch(e){return{err:e&&e.name==="AbortError"?t("gSlow"):t("gNet")}}
+  }
+  return{err:err||t("gFail")};
+}
+async function qzOpen(){
+  openMod("qzMod");
+  if(!D.key)return qzSet(esc(t("needKey")));
+  let s=D.subs[D.cur],ts=s.tops.filter(x=>x.d).map(x=>x.t);
+  if(!ts.length)ts=s.tops.map(x=>x.t);
+  if(!ts.length)return qzSet(esc(t("emptyNone")));
+  qzSet("⏳ "+esc(t("qzMake")));
+  let lg={en:"English",bn:"Bengali",hi:"Hindi"}[D.lang];
+  let r=await qzAsk(`Make 5 multiple-choice questions for a B.Sc student on these topics of "${D.cur}": ${ts.slice(0,12).join("; ")}. Reply ONLY as a JSON array: [{"q":"question","o":["opt1","opt2","opt3","opt4"],"a":0,"e":"one-line explanation"}] where a is the index (0-3) of the correct option. Plain text only, no LaTeX. Language: ${lg}.`);
+  if(r.err)return qzSet("⚠️ "+esc(r.err));
+  try{
+    let a=JSON.parse(r.ok.replace(/```json|```/g,"").trim());
+    a=a.filter(x=>x&&typeof x.q==="string"&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length).slice(0,5);
+    if(!a.length)throw 0;
+    qz={q:a,i:0,s:0,done:false};qzShow();
+  }catch(e){qzSet("⚠️ "+esc(t("qzBad")))}
+}
+function qzShow(){
+  let q=qz.q[qz.i];
+  qzSet(`<div style="font-size:12px;color:var(--amb)">${tf("qzQ",{a:qz.i+1,b:qz.q.length})}</div><div style="font-weight:700;margin:8px 0;white-space:pre-wrap">${esc(q.q)}</div>`+
+  q.o.map((o,j)=>`<button class="btn out" id="qzO${j}" style="margin-top:6px;text-align:left" onclick="qzPick(${j})">${esc(o)}</button>`).join("")+`<div id="qzEx" style="font-size:12px;color:var(--mut);margin-top:8px"></div>`);
+}
+function qzPick(j){
+  if(qz.done)return;qz.done=true;
+  let q=qz.q[qz.i];if(j===q.a)qz.s++;
+  q.o.forEach((o,x)=>{let b=document.getElementById("qzO"+x);if(x===q.a)b.style.background="var(--grn)";else if(x===j)b.style.background="var(--red)"});
+  document.getElementById("qzEx").innerHTML=esc(q.e||"")+`<button class="btn" style="margin-top:8px" onclick="qzNext()">${t("qzNext")}</button>`;
+}
+function qzNext(){
+  qz.done=false;qz.i++;
+  if(qz.i<qz.q.length)return qzShow();
+  let k=dStr(0),u=D.qzDay&&D.qzDay.d===k?D.qzDay.p:0,g=Math.max(0,Math.min(qz.s,10-u));
+  if(g>0){D.qzDay={d:k,p:u+g};addPts(g)}
+  qzSet(`<h2 style="text-align:center">${tf("qzScore",{a:qz.s,b:qz.q.length})}</h2>`+(g?`<div style="text-align:center;color:var(--grn);margin:6px 0">${tf("qzPts",{n:g})}</div>`:"")+`<button class="btn" onclick="qzOpen()">${t("qzAgain")}</button>`);
+}
+hxBtn("qzBtn",qzOpen);applyLang();
+</script>
+<!-- ===== PART 11: CHARACTER REWARDS ===== -->
+<style>
+.hero[data-fr="1"] .heroPic{box-shadow:0 0 0 3px #0b1630,0 0 0 6px #22d3ee,0 0 22px #22d3ee}
+.hero[data-fr="2"] .heroPic{box-shadow:0 0 0 3px #0b1630,0 0 0 6px #facc15,0 0 26px #f59e0b}
+.hero[data-fr="3"] .heroPic{box-shadow:0 0 0 3px #0b1630,0 0 0 6px #f97316,0 0 12px #ef4444,0 0 30px #f97316}
+.hero[data-fr="4"] .heroPic{box-shadow:0 0 0 3px #0b1630,0 0 0 6px #a855f7,0 0 0 9px #facc15,0 0 34px #facc15}
+</style>
+<script>
+addL({
+rwT:["🎁 Rewards","🎁 রিওয়ার্ড","🎁 रिवॉर्ड"],
+rwNew:["🎁 New reward unlocked!","🎁 নতুন রিওয়ার্ড খুলেছে!","🎁 नया रिवॉर्ड खुला!"],
+rwLv:["Lv {n}","লেভেল {n}","लेवल {n}"]
+});
+const RW=[
+{lv:1,t:"th",v:"#3b66f5",n:["Blue theme","নীল থিম","नीली थीम"]},
+{lv:2,t:"th",v:"#10b981",n:["Green theme","সবুজ থিম","हरी थीम"]},
+{lv:4,t:"th",v:"#8b5cf6",n:["Purple theme","বেগুনি থিম","बैंगनी थीम"]},
+{lv:6,t:"th",v:"#ec4899",n:["Pink theme","গোলাপি থিম","गुलाबी थीम"]},
+{lv:8,t:"th",v:"#f97316",n:["Orange theme","কমলা থিম","नारंगी थीम"]},
+{lv:1,t:"fr",v:0,n:["No frame","ফ্রেম ছাড়া","बिना फ्रेम"]},
+{lv:3,t:"fr",v:1,n:["Neon frame","নিয়ন ফ্রেম","नियॉन फ्रेम"]},
+{lv:5,t:"fr",v:2,n:["Gold frame","সোনালি ফ্রেম","सुनहरा फ्रेम"]},
+{lv:7,t:"fr",v:3,n:["Fire frame","আগুন ফ্রেম","आग फ्रेम"]},
+{lv:10,t:"fr",v:4,n:["Royal frame 👑","রাজকীয় ফ্রেম 👑","शाही फ्रेम 👑"]}
+];
+const rwName=r=>r.n[{en:0,bn:1,hi:2}[D.lang]||0];
+function rwMig(){if(typeof D.rwTh!=="string")D.rwTh="#3b66f5";if(!(D.rwFr>=0))D.rwFr=0}
+rwMig();const _mgW=migrate;migrate=function(){_mgW();rwMig()};
+function rwApply(){document.documentElement.style.setProperty("--pri",D.rwTh);document.querySelectorAll(".hero").forEach(e=>e.dataset.fr=D.rwFr)}
+const _hrW=heroRender;heroRender=function(){_hrW();rwApply()};
+function rwRender(){
+  let box=document.getElementById("rwBox"),n=heroLevel();
+  box.innerHTML=`<div style="font-weight:700;margin:10px 0 6px">${t("rwT")}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">`+
+  RW.map((r,i)=>{
+    let ok=n>=r.lv,on=r.t==="th"?D.rwTh===r.v:D.rwFr===r.v;
+    return `<button class="pbtn" style="padding:9px 4px;${on?"border-color:var(--pri);background:var(--card2);":""}${ok?"":"opacity:.45"}" onclick="rwPick(${i})">${r.t==="th"?`<span style="color:${r.v}">●</span> `:"🖼️ "}${esc(rwName(r))}${ok?"":"<br>🔒 "+tf("rwLv",{n:r.lv})}</button>`;
+  }).join("")+"</div>";
+}
+function rwPick(i){let r=RW[i];if(heroLevel()<r.lv)return;if(r.t==="th")D.rwTh=r.v;else D.rwFr=r.v;sv();rwApply();rwRender()}
+(function(){let b=document.querySelector("#heroMod .mbox"),d=document.createElement("div");d.id="rwBox";b.insertBefore(d,b.lastElementChild)})();
+const _hvW=heroView;heroView=function(){_hvW();rwRender()};
+const _hcW=heroCheck;heroCheck=function(){
+  let b=D.heroSeen;_hcW();
+  if(D.heroSeen>b&&RW.some(r=>r.lv>b&&r.lv<=D.heroSeen))document.getElementById("heroUpBody").insertAdjacentHTML("beforeend",`<div style="color:var(--amb);font-weight:700;margin-bottom:10px">${t("rwNew")}</div>`);
+};
+applyLang();rwApply();
+</script>
+<!-- ===== PART 12: WEEKLY CHALLENGE ===== -->
+<div id="wkMod" class="mod"><div class="mbox"><h3 data-i="wkT"></h3><div id="wkMe" style="font-size:12px;color:var(--amb);font-weight:700;margin-bottom:7px"></div><div id="wkList" style="max-height:340px;overflow-y:auto"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('wkMod')"></button></div></div>
+<script>
+addL({
+wkBtn:["👥 Challenge","👥 চ্যালেঞ্জ","👥 चैलेंज"],
+wkT:["👥 Weekly Challenge","👥 সাপ্তাহিক চ্যালেঞ্জ","👥 साप्ताहिक चैलेंज"],
+wkLeft:["Ends in {n} days (Sunday night)","শেষ হতে আর {n} দিন (রবিবার রাত)","{n} दिन बाकी (रविवार रात)"],
+wkRank:["Your rank: #{a} of {b} • {m}","তোমার র‍্যাঙ্ক: #{a} / {b} • {m}","तुम्हारी रैंक: #{a} / {b} • {m}"],
+wkEmpty:["No one yet. Study to be first!","এখনও কেউ নেই। পড়ে প্রথম হও!","अभी कोई नहीं। पढ़कर पहले बनो!"],
+wkNoProf:["Set your name first (🏆 Leaderboard).","আগে নাম সেট করো (🏆 লিডারবোর্ড)।","पहले नाम सेट करो (🏆 लीडरबोर्ड)।"]
+});
+const wkF=m=>(m>=60?Math.floor(m/60)+"h ":"")+(m%60)+"m";
+function wkDow(){return(new Date().getDay()+6)%7}
+function wkKey(){let d=new Date(),w=wkDow();d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-w);return"w"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function wkMin(){let n=0;for(let i=0;i<=wkDow();i++){let a=D.act[dStr(-i)];if(a&&a.m)n+=Math.floor(a.m)}return n}
+let wkLast="";
+async function wkPush(){
+  if(!D.onb||!D.uname)return;
+  let m=wkMin(),sig=wkKey()+m+D.uname;if(sig===wkLast)return;
+  try{
+    let r=await fetch(`${FB_URL}/wk/${wkKey()}/${D.uid}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:D.uname,min:m,ts:Date.now()})});
+    if(r.ok)wkLast=sig;
+  }catch(e){}
+}
+async function wkOpen(){
+  openMod("wkMod");
+  let L=document.getElementById("wkList"),me=document.getElementById("wkMe");
+  if(!D.onb||!D.uname){me.textContent="";L.innerHTML=esc(t("wkNoProf"));return}
+  L.innerHTML="⏳";me.textContent="";
+  await wkPush();
+  try{
+    let r=await fetch(`${FB_URL}/wk/${wkKey()}.json`);if(!r.ok)throw 0;
+    let o=await r.json()||{},arr=Object.entries(o).map(([id,v])=>({id,name:v.name||"Student",min:+v.min||0})).sort((a,b)=>b.min-a.min),i=arr.findIndex(x=>x.id===D.uid);
+    me.innerHTML=esc(tf("wkLeft",{n:7-wkDow()}))+(i>=0?"<br>"+esc(tf("wkRank",{a:i+1,b:arr.length,m:wkF(arr[i].min)})):"");
+    L.innerHTML=arr.length?arr.slice(0,50).map((u,j)=>`<div class="row${u.id===D.uid?" lb-me":""}" style="padding:8px 10px"><b style="width:34px">${j<3?["🥇","🥈","🥉"][j]:"#"+(j+1)}</b><div style="flex:1;font-size:13px">${esc(u.name)}${u.id===D.uid?" "+t("you"):""}</div><b style="color:#fbbf24;font-size:13px">${wkF(u.min)}</b></div>`).join(""):esc(t("wkEmpty"));
+  }catch(e){L.innerHTML=`<div style="color:var(--red);font-size:12px">${t("lbErr")}</div>`}
+}
+setInterval(wkPush,60000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)wkPush()});
+hxBtn("wkBtn",wkOpen);applyLang();
+</script>
+<!-- ===== PART 13: FOCUS MODE ===== -->
+<style>
+#clkFs.foc #fsChip,#clkFs.foc .fsTit,#clkFs.foc #fsRain,#clkFs.foc .fsGear,#clkFs.foc #fsCap{display:none}
+#fsFocBtn{position:absolute;right:10px;top:calc(57% - 62px);width:54px;height:54px;border-radius:14px;border:none;background:#0d1730;color:#9db4e0;font-size:24px;z-index:2}
+</style>
+<script>
+(function(){
+  let b=document.createElement("button");b.id="fsFocBtn";b.textContent="🌙";
+  b.onclick=()=>{let f=document.getElementById("clkFs");f.classList.toggle("foc");b.textContent=f.classList.contains("foc")?"☀️":"🌙"};
+  document.querySelector("#clkFs .mbox").appendChild(b);
+})();
+const _fo=fsOpen;fsOpen=function(m){document.getElementById("clkFs").classList.remove("foc");document.getElementById("fsFocBtn").textContent="🌙";_fo(m)};
+</script>
+<!-- ===== PART 14: AUTO FULL-SCREEN CLOCK ===== -->
+<script>
+function fsAuto(m){
+  let tab=document.getElementById("tab-clock");
+  if(tab&&tab.classList.contains("act")&&!document.getElementById("clkFs").classList.contains("open"))fsOpen(m);
+}
+const _ttF=togTimer;togTimer=function(){let w=run;_ttF();if(!w&&run)fsAuto("study")};
+const _stF=solveTog;solveTog=function(){let w=sRun;_stF();if(!w&&sRun)fsAuto("solve")};
+</script>
+<!-- ===== PART 15: KEEP SCREEN ON IN FULL-SCREEN CLOCK ===== -->
+<style>
+#clkFs.dim .mbox{filter:brightness(.45)}
+</style>
+<script>
+addL({kaNo:["Screen can't stay on automatically here. Set your phone's Screen timeout to the longest.","এখানে স্ক্রিন নিজে থেকে জেগে থাকতে পারছে না। ফোনের Screen timeout সবচেয়ে বড় করে দাও।","यहाँ स्क्रीन खुद चालू नहीं रह पा रही। फोन का Screen timeout सबसे लंबा कर दो।"]});
+let kaLock=null,kaWarned=false,kaTouch=Date.now();
+async function kaOn(){
+  if(kaLock&&!kaLock.released)return;
+  try{
+    if(!navigator.wakeLock)throw 0;
+    kaLock=await navigator.wakeLock.request("screen");
+  }catch(e){
+    kaLock=null;
+    if(!kaWarned){
+      kaWarned=true;showBackToast(t("kaNo"));
+      let el=document.getElementById("bkToast");if(el){clearTimeout(el._tm);el._tm=setTimeout(()=>el.style.display="none",6000)}
+    }
+  }
+}
+function kaOff(){try{if(kaLock)kaLock.release()}catch(e){}kaLock=null}
+function kaSync(){
+  let f=document.getElementById("clkFs"),need=f.classList.contains("open")&&(run||sRun)&&!document.hidden;
+  if(need){kaOn();f.classList.toggle("dim",Date.now()-kaTouch>20000)}
+  else{kaOff();f.classList.remove("dim")}
+}
+["touchstart","click"].forEach(ev=>document.getElementById("clkFs").addEventListener(ev,()=>{kaTouch=Date.now();document.getElementById("clkFs").classList.remove("dim")},true));
+setInterval(kaSync,2000);
+document.addEventListener("visibilitychange",()=>{kaTouch=Date.now();kaSync()});
+const _fo2=fsOpen;fsOpen=function(m){kaTouch=Date.now();_fo2(m);kaSync()};
+applyLang();
+</script>
+<!-- ===== PART 16: FAST AI QUIZ ===== -->
+<script>
+const qzLang=()=>({en:"English",bn:"Bengali",hi:"Hindi"}[D.lang]);
+function qzTopics(){let s=D.subs[D.cur],ts=s.tops.filter(x=>x.d).map(x=>x.t);if(!ts.length)ts=s.tops.map(x=>x.t);return ts}
+function qzParse(s){
+  try{
+    let a=JSON.parse(String(s).replace(/```json|```/g,"").trim());
+    a=a.filter(x=>x&&typeof x.q==="string"&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length).slice(0,5);
+    return a.length?a:null;
+  }catch(e){return null}
+}
+function qzTry(m,body,ms){
+  return gFetch(m,body,ms).then(async r=>{
+    let j=await r.json().catch(()=>({})),ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+    if(r.ok&&ps){let a=qzParse(ps.map(p=>p.text||"").join(""));if(a)return a}
+    let msg=(j.error&&j.error.message)||"";
+    if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(msg)))throw "key";
+    throw "fail";
+  });
+}
+function qzRace(body,nm){
+  return new Promise(res=>{
+    let fin=false,st=0,pend=0;
+    const done=v=>{if(!fin){fin=true;res(v)}};
+    const go=(m,ms)=>{
+      if(!m||fin)return;
+      st++;pend++;
+      qzTry(m,body,ms).then(done,e=>{
+        pend--;
+        if(e==="key")return done("key");
+        if(!fin){if(st<2&&nm[1])go(nm[1],40000);else if(pend<=0)done(null)}
+      });
+    };
+    go(nm[0],30000);
+    setTimeout(()=>go(st<2?nm[1]:null,40000),6000);
+  });
+}
+function qzLocal(){
+  let cs=[];Object.values(D.subs).forEach(s=>s.cards.forEach(c=>cs.push(c)));
+  if(cs.length<4)return null;
+  let sh=a=>a.slice().sort(()=>Math.random()-.5),pool=cs.map(c=>c.a);
+  let q=sh(cs).slice(0,4).map(c=>{
+    let o=sh([...sh(pool.filter(a=>a!==c.a)).slice(0,3),c.a]);
+    return{q:c.q,o,a:o.indexOf(c.a),e:c.a};
+  }).filter(x=>x.o.length>=2);
+  return q.length?q:null;
+}
+async function qzGet(){
+  let ts=qzTopics();if(!ts.length||!D.key)return null;
+  let pr=`Make 4 multiple-choice questions for a B.Sc student on these topics of "${D.cur}": ${ts.slice(0,10).join("; ")}. Reply ONLY as a JSON array: [{"q":"question","o":["opt1","opt2","opt3","opt4"],"a":0,"e":"max 12 words"}] where a is the index (0-3) of the correct option. Keep every question and option short. Plain text only, no LaTeX. Language: ${qzLang()}.`;
+  let body=JSON.stringify({contents:[{role:"user",parts:[{text:pr}]}],generationConfig:{responseMimeType:"application/json"}});
+  let r=await qzRace(body,["gemini-3.5-flash-lite","gemini-flash-latest"]);
+  if(!r){let g=await gModels();if(g.length)r=await qzRace(body,g.slice(0,2))}
+  return r;
+}
+let qzC={},qzP={};
+function qzEnsure(){
+  let k=D.cur+"|"+D.lang;
+  if(qzC[k])return Promise.resolve(qzC[k]);
+  if(!qzP[k])qzP[k]=qzGet().then(r=>{delete qzP[k];if(Array.isArray(r))qzC[k]=r;return r},()=>{delete qzP[k];return null});
+  return qzP[k];
+}
+async function qzOpen(){
+  openMod("qzMod");
+  if(!D.key)return qzSet(esc(t("needKey")));
+  if(!qzTopics().length)return qzSet(esc(t("emptyNone")));
+  qzSet("⏳ "+esc(t("qzMake")));
+  let k=D.cur+"|"+D.lang,r=await qzEnsure();
+  if(r==="key")return qzSet("⚠️ "+esc(t("gKeyBad")));
+  if(!Array.isArray(r))r=qzLocal();
+  if(!Array.isArray(r))return qzSet("⚠️ "+esc(t("qzBad"))+`<button class="btn" style="margin-top:10px" onclick="qzOpen()">${t("qzAgain")}</button>`);
+  delete qzC[k];
+  qz={q:r,i:0,s:0,done:false};qzShow();
+  qzEnsure();
+}
+document.querySelectorAll("#hxBtns button").forEach(b=>{if(b.dataset.i==="qzBtn")b.onclick=qzOpen});
+setTimeout(()=>{if(D.key&&qzTopics().length)qzEnsure()},8000);
+</script>
+<!-- ===== PART 17: QUIZ BY TOPIC NAME ===== -->
+<script>
+addL({
+qzTopicQ:["Which topic do you want a quiz on?","কোন টপিকের কুইজ চাও?","किस टॉपिक का क्विज़ चाहिए?"],
+qzTopicPh:["Type topic name (e.g. Leibniz theorem)","টপিকের নাম লেখো (যেমন: লিবনিজ থিওরেম)","टॉपिक का नाम लिखो (जैसे: लीबनिज़ प्रमेय)"],
+qzStart:["▶ Start Quiz","▶ কুইজ শুরু করো","▶ क्विज़ शुरू करो"],
+qzPick:["Or tap one of your topics:","অথবা তোমার টপিক থেকে বেছে নাও:","या अपने टॉपिक में से चुनो:"],
+qzMine:["📚 Quiz from my studied topics","📚 আমার পড়া টপিক থেকে কুইজ","📚 मेरे पढ़े टॉपिक से क्विज़"],
+qzRetry:["🔄 Try again","🔄 আবার চেষ্টা করো","🔄 फिर कोशिश करो"],
+qzBack:["⬅ Choose another topic","⬅ অন্য টপিক বাছো","⬅ दूसरा टॉपिक चुनो"]
+});
+const qzAll=qzOpen;
+let qzChipList=[],qzLastTopic="";
+qzOpen=function(){
+  openMod("qzMod");
+  if(!D.key)return qzSet(esc(t("needKey")));
+  qzChipList=[...new Set(D.subs[D.cur].tops.map(x=>x.t))].slice(0,12);
+  qzSet(`<div style="font-weight:700;margin-bottom:6px">${esc(t("qzTopicQ"))}</div><input id="qzTopicInp" type="text" maxlength="80" placeholder="${esc(t("qzTopicPh"))}" onkeydown="if(event.key==='Enter')qzGo()"><button class="btn" onclick="qzGo()">${t("qzStart")}</button>`+
+  (qzChipList.length?`<div style="font-size:12px;color:var(--mut);margin:12px 0 4px">${esc(t("qzPick"))}</div><div class="prow" style="margin-top:0">${qzChipList.map((c,i)=>`<button class="pbtn" style="flex:none;padding:8px 10px" onclick="qzChip(${i})">${esc(c)}</button>`).join("")}</div>`:"")+
+  `<button class="btn out" style="margin-top:12px" onclick="qzAll()">${t("qzMine")}</button>`);
+};
+function qzChip(i){document.getElementById("qzTopicInp").value=qzChipList[i];qzGo()}
+function qzGo(){
+  let inp=document.getElementById("qzTopicInp"),v=inp.value.replace(/["\n]/g," ").replace(/\s+/g," ").trim().slice(0,80);
+  if(!v){inp.focus();return}
+  qzTopic(v);
+}
+async function qzTopic(topic){
+  qzLastTopic=topic;qzSet("⏳ "+esc(t("qzMake")));
+  let pr=`Make 5 multiple-choice questions for a B.Sc student on this topic: "${topic}" (subject: ${D.cur}). Reply ONLY as a JSON array: [{"q":"question","o":["opt1","opt2","opt3","opt4"],"a":0,"e":"max 12 words"}] where a is the index (0-3) of the correct option. Keep every question and option short. Plain text only, no LaTeX. Language: ${qzLang()}.`;
+  let body=JSON.stringify({contents:[{role:"user",parts:[{text:pr}]}],generationConfig:{responseMimeType:"application/json"}});
+  let r=await qzRace(body,["gemini-3.5-flash-lite","gemini-flash-latest"]);
+  if(!r){let g=await gModels();if(g.length)r=await qzRace(body,g.slice(0,2))}
+  if(r==="key")return qzSet("⚠️ "+esc(t("gKeyBad")));
+  if(!Array.isArray(r))return qzSet("⚠️ "+esc(t("qzBad"))+`<button class="btn" style="margin-top:10px" onclick="qzTopic(qzLastTopic)">${t("qzRetry")}</button><button class="btn out" style="margin-top:8px" onclick="qzOpen()">${t("qzBack")}</button>`);
+  qz={q:r,i:0,s:0,done:false};qzShow();
+}
+document.querySelectorAll("#hxBtns button").forEach(b=>{if(b.dataset.i==="qzBtn")b.onclick=qzOpen});
+applyLang();
+</script>
+<!-- ===== PART 18: DAILY TIMER RESET AT 3 AM ===== -->
+<script>
+addL({tzReset:["🌅 New study day — timer reset to 0","🌅 নতুন দিন — টাইমার ০ হয়ে গেছে","🌅 नया दिन — टाइमर 0 हो गया"]});
+function tzMig(){if(typeof D.timerDay!=="string")D.timerDay=""}
+tzMig();const _mgT=migrate;migrate=function(){_mgT();tzMig()};
+function tzCheck(){
+  let d=getStudyDay();
+  if(!D.timerDay){D.timerDay=d;sv();return}
+  if(D.timerDay===d)return;
+  D.timerDay=d;
+  Object.values(D.subs).forEach(s=>{
+    if(s.isBrk&&s.tMin===5&&s.aMin===5){s.tMin=25;s.aMin=25}
+    s.sec=0;s.isBrk=false;s.pRound=1;
+  });
+  if(run)lastTick=Date.now();
+  sv();updTimerUI();clkRender();
+  if(!document.hidden)showBackToast(t("tzReset"));
+}
+setInterval(tzCheck,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tzCheck()});
+tzCheck();
+</script>
+<!-- ===== PART 19: TIMER KEEPS COUNTING AFTER APP IS CLOSED (WITH SAFE LIMIT) ===== -->
+<script>
+addL({
+tmRes:["⏱️ Timer continued while you were away","⏱️ তুমি না থাকলেও টাইমার চলেছে","⏱️ तुम्हारे जाने के बाद भी टाइमर चला"],
+tmStop:["⏹ Timer stopped at your target/limit while you were away","⏹ তুমি না থাকায় টাইমার লক্ষ্য/সীমায় থেমে গেছে","⏹ तुम्हारे न रहने पर टाइमर लक्ष्य/सीमा पर रुक गया"]
+});
+function tmMig(){if(typeof D.runAt!=="number")D.runAt=0}
+tmMig();const _mgA=migrate;migrate=function(){_mgA();tmMig()};
+const AWAY_MAX=3*3600;
+const tgtLeft=()=>{let s=D.subs[D.cur];return Math.max(0,(s.tMin||25)*60-s.sec)};
+let hs=null,bgNote=false;
+function hb(){if(!run)return;D.runAt=Date.now();D.runSub=D.cur;D.runLeft=tgtLeft();sv()}
+setInterval(hb,5000);
+const _ttA=togTimer;togTimer=function(){_ttA();if(run)hb();else{D.runAt=0;sv()}};
+function resumeRun(){
+  let at=D.runAt;if(!(at>0))return;
+  D.runAt=0;
+  let s=D.subs[D.runSub];
+  if(!s||D.runSub!==D.cur||run){sv();return}
+  let gap=Math.max(0,Math.floor((Date.now()-at)/1000)),
+      same=getStudyDay(at)===getStudyDay(),
+      cap=Math.min(AWAY_MAX,D.runLeft||0),
+      credit=same?Math.min(gap,cap):0;
+  if(credit>0){
+    let old=s.sec;s.sec+=credit;D.heroSec=(D.heroSec||0)+credit;
+    let dm=Math.floor(s.sec/60)-Math.floor(old/60);if(dm>0)logAct(dm);
+  }
+  sv();
+  if(!same)return;
+  if(gap>=cap){updTimerUI();clkRender();showBackToast(t("tmStop"));return}
+  togTimer();showBackToast(t("tmRes"));
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    if(run){let s=D.subs[D.cur],a=D.act[dStr(0)];hs={t:Date.now(),cap:Math.min(AWAY_MAX,tgtLeft()),sub:D.cur,sec:s.sec,hero:D.heroSec||0,day:dStr(0),act:(a&&a.m)||0,sd:getStudyDay(),brk:s.isBrk,rd:s.pRound}}
+    else hs=null;
+  }else{
+    if(bgNote){bgNote=false;showBackToast(t("tmStop"))}
+    if(hs&&run){
+      let away=Math.floor((Date.now()-hs.t)/1000);
+      if(away>hs.cap){
+        let s=D.subs[D.cur];
+        if(hs.sub===D.cur&&hs.sd===getStudyDay()&&s.isBrk===hs.brk&&s.pRound===hs.rd){
+          s.sec=hs.sec+hs.cap;D.heroSec=hs.hero+hs.cap;
+          if(hs.day===dStr(0)&&D.act[hs.day])D.act[hs.day].m=hs.act+(Math.floor(s.sec/60)-Math.floor(hs.sec/60));
+        }
+        togTimer();showBackToast(t("tmStop"));
+      }
+    }
+    hs=null;
+  }
+});
+setInterval(()=>{
+  if(run&&hs&&document.hidden&&Date.now()-hs.t>=hs.cap*1000){togTimer();bgNote=true}
+},10000);
+resumeRun();
+</script>
+<!-- ===== PART 20: EASIER API KEY PASTE + TEST ===== -->
+<style>
+#keyInp{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;letter-spacing:.3px}
+#keyInfo{font-size:12px;min-height:18px;margin:-4px 0 8px;color:var(--mut)}
+#keyTip{font-size:12px;color:var(--amb);margin:0 0 8px;line-height:1.5}
+</style>
+<script>
+addL({
+keyTip:["Tip: copy your key, tap the box, then tap the clipboard suggestion above the keyboard (or the keyboard's 📋 icon).","টিপ: কী কপি করে বক্সে ট্যাপ করো, তারপর কিবোর্ডের ওপরে আসা কপির সাজেশন (বা কিবোর্ডের 📋 আইকন) চাপো।","टिप: की कॉपी करके बॉक्स में टैप करो, फिर कीबोर्ड के ऊपर आने वाला क्लिपबोर्ड सुझाव (या कीबोर्ड का 📋 आइकन) दबाओ।"],
+keyLen:["{n} characters","{n}টা অক্ষর","{n} अक्षर"],
+keyShort:["Looks too short — copy the full key","খুব ছোট লাগছে — পুরো কী কপি করো","बहुत छोटी लग रही है — पूरी की कॉपी करो"],
+keyTest:["🧪 Test Key","🧪 কী পরীক্ষা করো","🧪 की टेस्ट करो"],
+keyOk:["Key works ✓","কী ঠিক আছে ✓","की सही है ✓"],
+keyEmpty:["Paste the key first","আগে কী বসাও","पहले की डालो"],
+keyWait:["Checking...","পরীক্ষা হচ্ছে...","जाँच हो रही है..."],
+keyPasted:["Pasted ✓","পেস্ট হয়েছে ✓","पेस्ट हो गया ✓"]
+});
+(function(){
+  let k=document.getElementById("keyInp"),pb=document.querySelector('#setMod [data-i="bPaste"]');
+  if(!k)return;
+  k.style.removeProperty("-webkit-text-security");
+  k.type="text";k.setAttribute("autocomplete","off");k.setAttribute("autocapitalize","off");k.setAttribute("spellcheck","false");k.setAttribute("inputmode","text");
+  let info=document.createElement("div");info.id="keyInfo";
+  let tip=document.createElement("div");tip.id="keyTip";tip.setAttribute("data-i","keyTip");tip.textContent=t("keyTip");
+  let tb=document.createElement("button");tb.className="btn out";tb.style.marginBottom="8px";tb.setAttribute("data-i","keyTest");tb.textContent=t("keyTest");
+  let clean=()=>{let v=k.value.replace(/[\s"']/g,"");if(v!==k.value)k.value=v;return v};
+  const show=(c,m)=>{info.style.color=c;info.textContent=m};
+  const upd=()=>{let v=clean();if(!v)return show("var(--mut)","");v.length<20?show("var(--amb)",t("keyShort")):show("var(--grn)","✓ "+tf("keyLen",{n:v.length}))};
+  k.addEventListener("input",upd);k.addEventListener("paste",()=>setTimeout(upd,50));
+  if(pb)pb.onclick=async()=>{
+    try{let tx=await navigator.clipboard.readText();if(tx&&tx.trim()){k.value=tx;upd();showBackToast(t("keyPasted"));return}}catch(e){}
+    k.focus();
+    try{if(document.execCommand&&document.execCommand("paste")&&k.value){upd();showBackToast(t("keyPasted"));return}}catch(e){}
+    tip.style.fontWeight="700";showBackToast(t("keyTip"));
+  };
+  tb.onclick=async()=>{
+    let v=clean();if(!v)return show("var(--amb)",t("keyEmpty"));
+    show("var(--mut)","⏳ "+t("keyWait"));
+    let c=window.AbortController?new AbortController():null,tm=c?setTimeout(()=>c.abort(),12000):0;
+    try{
+      let r=await fetch(GBASE+"models?pageSize=1",{headers:{"x-goog-api-key":v},signal:c?c.signal:undefined});
+      r.ok?show("var(--grn)","✓ "+t("keyOk")):show("var(--red)","⚠️ "+t(r.status===400||r.status===401||r.status===403?"gKeyBad":"gFail"));
+    }catch(e){show("var(--red)","⚠️ "+t(e&&e.name==="AbortError"?"gSlow":"gNet"))}
+    finally{if(tm)clearTimeout(tm)}
+  };
+  (pb||k).after(tb);tb.after(tip);k.after(info);
+})();
+applyLang();
+</script>
+<!-- ===== PART 21: STREAK FREEZE ===== -->
+<script>
+addL({
+frzLeft:["❄️ Streak freeze: {n} left this month","❄️ স্ট্রিক ফ্রিজ: এই মাসে আর {n}টা","❄️ स्ट्रीक फ्रीज़: इस महीने {n} बाकी"],
+frzUsed:["❄️ A streak freeze saved your streak yesterday!","❄️ স্ট্রিক ফ্রিজ কাল তোমার স্ট্রিক বাঁচিয়েছে!","❄️ स्ट्रीक फ्रीज़ ने कल तुम्हारी स्ट्रीक बचाई!"]
+});
+const FRZ_PER_MONTH=1;
+function frzMig(){if(!Array.isArray(D.frz))D.frz=[];if(!D.frzM||typeof D.frzM!=="object")D.frzM={}}
+frzMig();const _mgF=migrate;migrate=function(){_mgF();frzMig()};
+const frzOk=k=>hxSt(k)||D.frz.includes(k);
+hxStreak=function(){let n=0,i=hxSt(dStr(0))?0:1;while(i<400&&frzOk(dStr(-i))){n++;i++}return n};
+function frzAuto(){
+  let y=dStr(-1),ym=y.slice(0,7);
+  if(!hxSt(y)&&!D.frz.includes(y)&&frzOk(dStr(-2))&&(D.frzM[ym]||0)<FRZ_PER_MONTH){
+    D.frz.push(y);D.frzM[ym]=(D.frzM[ym]||0)+1;D.frz=D.frz.slice(-60);sv();showBackToast(t("frzUsed"));
+  }
+}
+function frzNote(){
+  let box=document.getElementById("hxBox"),c=box&&box.querySelector(".hxCard");if(!c)return;
+  let ds=c.querySelectorAll(".hxDots i");
+  for(let j=0;j<ds.length;j++){let k=dStr(-(ds.length-1-j));if(!hxSt(k)&&D.frz.includes(k))ds[j].style.background="#38bdf8"}
+  let left=Math.max(0,FRZ_PER_MONTH-(D.frzM[mKey()]||0));
+  c.insertAdjacentHTML("beforeend",`<div style="font-size:11px;color:#7dd3fc;margin-top:6px">${tf("frzLeft",{n:left})}</div>`);
+}
+const _hrF=hxRender;hxRender=function(){frzAuto();_hrF();frzNote()};
+applyLang();hxRender();
+</script>
+<!-- ===== PART 22: FLASHCARD SPACED REVISION ===== -->
+<script>
+addL({
+srHard:["😓 Hard","😓 কঠিন","😓 कठिन"],
+srGood:["🙂 Good","🙂 ঠিক আছে","🙂 ठीक"],
+srEasy:["😎 Easy","😎 সহজ","😎 आसान"],
+srShow:["Show answer","উত্তর দেখো","जवाब देखो"],
+srDone:["🎉 All cards done for today!","🎉 আজকের সব কার্ড শেষ!","🎉 आज के सारे कार्ड पूरे!"],
+srLeft:["{n} left","{n}টা বাকি","{n} बाकी"],
+srDays:["{n}d","{n} দিন","{n} दिन"]
+});
+const srDue=c=>!c.due||c.due<=dStr(0);
+function srNext(c,r){let iv=c.iv||0;return r==="hard"?1:r==="good"?(iv?Math.min(60,Math.round(iv*2)):3):(iv?Math.min(90,Math.round(iv*2.5+1)):7)}
+let srq=[],srHardOnly=false;
+const srEnd=()=>{document.getElementById("studyBox").innerHTML=`<h3 style="margin:10px 0">${t("srDone")}</h3>`};
+startCards=function(){
+  let cs=D.subs[D.cur].cards;
+  srq=cs.map((c,i)=>i).filter(i=>srHardOnly?cs[i].hard:srDue(cs[i]));
+  srHardOnly=false;flip=false;
+  document.getElementById("studyBox").style.display="block";
+  showCard();
+};
+showCard=function(){
+  let c=D.subs[D.cur].cards[srq[0]],sb=document.getElementById("studyBox");
+  if(!c)return srEnd();
+  let btn=(r,col,k)=>`<button class="btn" style="background:${col};padding:10px 2px;font-size:13px" onclick="srRate('${r}')">${t(k)}<br><small>${tf("srDays",{n:srNext(c,r)})}</small></button>`;
+  sb.innerHTML=`<div style="color:var(--mut);font-size:11px">${tf("srLeft",{n:srq.length})}</div><h3 style="margin:12px 0;font-size:16px">${esc(flip?c.a:c.q)}</h3>`+
+  (flip?`<div style="display:flex;gap:6px">${btn("hard","var(--red)","srHard")}${btn("good","var(--amb)","srGood")}${btn("easy","var(--grn)","srEasy")}</div>`:`<button class="btn out" onclick="flip=true;showCard()">${t("srShow")}</button>`);
+};
+function srRate(r){
+  let i=srq.shift(),c=D.subs[D.cur].cards[i];
+  if(c){c.iv=srNext(c,r);c.due=dStr(c.iv);c.rev=true;c.hard=(r==="hard");if(r==="hard")srq.push(i);logAct(0);sv();renderCards()}
+  flip=false;showCard();
+}
+const _rcS=renderCards;renderCards=function(){_rcS();document.getElementById("dueCnt").innerText=D.subs[D.cur].cards.filter(srDue).length};
+renderCards();
+</script>
+<!-- ===== PART 23: EXAM PREP MODE ===== -->
+<div id="epMod" class="mod"><div class="mbox"><h3 data-i="epT"></h3><div id="epBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('epMod')"></button></div></div>
+<script>
+addL({
+epBtn:["🎯 Exam Prep","🎯 পরীক্ষার প্রস্তুতি","🎯 परीक्षा की तैयारी"],
+epT:["🎯 Exam Prep Mode","🎯 পরীক্ষার আগের মোড","🎯 परीक्षा से पहले का मोड"],
+epWeak:["⚠️ Weak topics","⚠️ দুর্বল টপিক","⚠️ कमज़ोर टॉपिक"],
+epForm:["📐 Formula notes","📐 ফর্মুলা নোট","📐 फ़ॉर्मूला नोट"],
+epHard:["🃏 Hard cards","🃏 কঠিন কার্ড","🃏 कठिन कार्ड"],
+epNoneW:["No weak topics — nice!","কোনো দুর্বল টপিক নেই — দারুণ!","कोई कमज़ोर टॉपिक नहीं — बढ़िया!"],
+epNoneF:["No formula notes yet (Notes tab → Formula).","এখনও ফর্মুলা নোট নেই (নোট ট্যাবে ফর্মুলা বেছে সেভ করো)।","अभी कोई फ़ॉर्मूला नोट नहीं (नोट्स टैब → फ़ॉर्मूला)।"],
+epNoneH:["No hard cards.","কোনো কঠিন কার্ড নেই।","कोई कठिन कार्ड नहीं।"],
+epStudy:["▶ Study hard cards","▶ কঠিন কার্ড পড়ো","▶ कठिन कार्ड पढ़ो"]
+});
+function epRender(){
+  let s=D.subs[D.cur],k=dStr(0),ex=D.exams.filter(e=>e.d>=k).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  let weak=s.tops.map((x,i)=>({x,i})).filter(o=>o.x.w),forms=s.notes.filter(n=>n&&n.tp==="formula"),hard=s.cards.filter(c=>c.hard);
+  let h=ex?`<div style="font-size:12px;color:var(--amb);font-weight:700">${tf("exT",{n:esc(ex.n),d:Math.ceil((new Date(ex.d)-new Date(k))/864e5)})}</div>`:"";
+  h+=`<div style="font-weight:700;margin:10px 0 4px">${t("epWeak")} (${weak.length})</div>`+(weak.length?weak.map(o=>`<div class="row" style="margin-top:5px;padding:8px"><input type="checkbox" class="chk" ${o.x.d?"checked":""} onchange="togTop(${o.i});epRender()"><span class="${o.x.d?"dn":""}" style="flex:1;font-size:13px">${esc(o.x.t)}</span></div>`).join(""):`<div style="font-size:12px;color:var(--mut)">${t("epNoneW")}</div>`);
+  h+=`<div style="font-weight:700;margin:12px 0 4px">${t("epForm")} (${forms.length})</div>`+(forms.length?forms.slice(0,8).map(n=>`<div class="row" style="margin-top:5px;padding:8px;white-space:pre-wrap;font-size:12px">${esc(String(n.txt).slice(0,220))}</div>`).join(""):`<div style="font-size:12px;color:var(--mut)">${t("epNoneF")}</div>`);
+  h+=`<div style="font-weight:700;margin:12px 0 4px">${t("epHard")} (${hard.length})</div>`+(hard.length?`<button class="btn" onclick="epHard()">${t("epStudy")}</button>`:`<div style="font-size:12px;color:var(--mut)">${t("epNoneH")}</div>`);
+  document.getElementById("epBody").innerHTML=h;
+}
+function epOpen(){epRender();openMod("epMod")}
+function epHard(){closeMod("epMod");goTab("cards");srHardOnly=true;startCards()}
+hxBtn("epBtn",epOpen);applyLang();
+</script>
+<!-- ===== PART 24: STUDY HISTORY HEATMAP ===== -->
+<style>
+.hiGrid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.hiGrid i{aspect-ratio:1;border-radius:3px;background:#1e293b;display:block}
+.hiGrid i.l1{background:#14532d}.hiGrid i.l2{background:#15803d}.hiGrid i.l3{background:#22c55e}.hiGrid i.l4{background:#86efac}
+</style>
+<div id="hiMod" class="mod"><div class="mbox"><h3 data-i="hiT"></h3><div id="hiBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('hiMod')"></button></div></div>
+<script>
+addL({
+hiBtn:["📅 History","📅 ইতিহাস","📅 इतिहास"],
+hiT:["📅 Study History (14 weeks)","📅 পড়ার ইতিহাস (১৪ সপ্তাহ)","📅 पढ़ाई का इतिहास (14 हफ़्ते)"],
+hiDays:["Days studied","পড়ার দিন","पढ़ाई के दिन"],
+hiAvg:["Avg / study day","গড় / পড়ার দিন","औसत / पढ़ाई का दिन"],
+hiBest:["Best day","সেরা দিন","सबसे अच्छा दिन"],
+hiLess:["Less","কম","कम"],
+hiMore:["More","বেশি","ज़्यादा"]
+});
+function hiOpen(){
+  let d=new Date(),w=(d.getDay()+6)%7,st=new Date(d.getFullYear(),d.getMonth(),d.getDate()-w-13*7),cells="",tot=0,days=0,best=0,today=dStr(0);
+  for(let i=0;i<98;i++){
+    let c=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),k=c.getFullYear()+"-"+String(c.getMonth()+1).padStart(2,"0")+"-"+String(c.getDate()).padStart(2,"0");
+    if(k>today){cells+=`<i style="background:transparent"></i>`;continue}
+    let a=D.act[k],m=a&&a.m?Math.floor(a.m):0;
+    if(m>0){tot+=m;days++;if(m>best)best=m}
+    cells+=`<i class="${m>=120?"l4":m>=60?"l3":m>=30?"l2":m>0?"l1":""}"></i>`;
+  }
+  let bx=(a,b)=>`<div class="hxCard" style="margin:0;padding:8px 4px;text-align:center"><b style="font-size:15px">${b}</b><div style="font-size:10px;color:var(--mut)">${esc(a)}</div></div>`;
+  let lg=["#1e293b","#14532d","#15803d","#22c55e","#86efac"].map(c=>`<span style="width:12px;height:12px;border-radius:3px;background:${c};display:inline-block"></span>`).join("");
+  document.getElementById("hiBody").innerHTML=`<div class="hiGrid" style="margin:10px 0">${cells}</div><div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--mut);margin-bottom:10px">${t("hiLess")} ${lg} ${t("hiMore")}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${bx(t("hiDays"),days)}${bx(t("hiAvg"),rpFmt(days?Math.round(tot/days):0))}${bx(t("hiBest"),rpFmt(best))}</div>`;
+  openMod("hiMod");
+}
+hxBtn("hiBtn",hiOpen);applyLang();
+</script>
+<!-- ===== PART 25: QUIZ MISTAKES -> FLASHCARDS + WEAK TOPIC ===== -->
+<script>
+addL({mkSaved:["📝 {n} mistakes saved as flashcards","📝 {n}টা ভুল ফ্ল্যাশকার্ডে সেভ হয়েছে","📝 {n} गलतियाँ फ़्लैशकार्ड में सेव हुईं"]});
+function mkCard(q){
+  let s=D.subs[D.cur];
+  if(!s.cards.some(c=>c.q===q.q))s.cards.push({q:q.q,a:String(q.o[q.a]),rev:false,hard:true});
+  let tl=(qz.top||"").toLowerCase().trim();
+  if(tl){let tp=s.tops.find(x=>{let n=x.t.toLowerCase();return n===tl||n.includes(tl)||tl.includes(n)});if(tp)tp.w=true}
+  qz.mis=(qz.mis||0)+1;sv();
+}
+const _qtM=qzTopic;qzTopic=async function(tp){let prev=qz;await _qtM(tp);if(qz&&qz!==prev)qz.top=tp};
+const _qpM=qzPick;qzPick=function(j){if(qz&&!qz.done){let q=qz.q[qz.i];if(j!==q.a)mkCard(q)}_qpM(j)};
+const _qnM=qzNext;qzNext=function(){_qnM();if(qz&&qz.i>=qz.q.length&&qz.mis){showBackToast(tf("mkSaved",{n:qz.mis}));qz.mis=0}};
+</script>
+<!-- ===== PART 26: TODAY'S PLAN + DAILY REWARD ===== -->
+<script>
+addL({
+tdT:["📋 Today's Plan","📋 আজকের প্ল্যান","📋 आज का प्लान"],
+tdRev:["🔁 {n} revisions due","🔁 {n}টা রিভিশন বাকি","🔁 {n} रिवीज़न बाकी"],
+tdCards:["🗂 {n} cards due","🗂 {n}টা কার্ড বাকি","🗂 {n} कार्ड बाकी"],
+tdDone:["{a}/{b} done","{a}/{b} শেষ","{a}/{b} पूरे"],
+tdAll:["🎉 Today's plan is complete!","🎉 আজকের প্ল্যান শেষ!","🎉 आज का प्लान पूरा!"],
+tdEmpty:["Add topics to get a daily plan.","প্ল্যান পেতে টপিক যোগ করো।","प्लान के लिए टॉपिक जोड़ो।"],
+tdOther:["(other subject)","(অন্য বিষয়)","(दूसरा विषय)"],
+drClaim:["🎁 Claim daily reward (+{n} pts)","🎁 দৈনিক রিওয়ার্ড নাও (+{n} পয়েন্ট)","🎁 रोज़ का रिवॉर्ड लो (+{n} पॉइंट)"],
+drGot:["🎁 +{n} pts claimed!","🎁 +{n} পয়েন্ট পেয়েছ!","🎁 +{n} पॉइंट मिले!"]
+});
+function tdMig(){if(!D.td||typeof D.td!=="object")D.td={d:"",items:[]};if(!D.dr||typeof D.dr!=="object")D.dr={d:"",n:0}}
+tdMig();const _mgD=migrate;migrate=function(){_mgD();tdMig()};
+(function(){let b=document.createElement("div");b.id="tdBox";document.getElementById("hxBtns").before(b)})();
+function tdMake(){
+  let c=D.subs[D.cur].tops.filter(x=>!x.d).sort((a,b)=>(b.w?1:0)-(a.w?1:0));
+  D.td={d:getStudyDay(),items:c.slice(0,3).map(x=>({s:D.cur,t:x.t}))};sv();
+}
+function tdTick(n){
+  let it=D.td.items[n];if(!it||it.s!==D.cur)return;
+  let i=D.subs[it.s].tops.findIndex(x=>x.t===it.t);if(i>=0)togTop(i);
+}
+function drNum(){return D.dr.d===getStudyDay(Date.now()-864e5)?D.dr.n+1:1}
+function drClaim(){
+  let sd=getStudyDay();if(D.dr.d===sd)return;
+  let n=drNum(),amt=n%7===0?10:2;
+  D.dr={d:sd,n};addPts(amt);showBackToast(tf("drGot",{n:amt}));tdRender();
+}
+function tdRender(){
+  let box=document.getElementById("tdBox");if(!box)return;
+  if(D.td.d!==getStudyDay()||!D.td.items.length)tdMake();
+  let sd=getStudyDay(),claimed=D.dr.d===sd,amt=drNum()%7===0?10:2;
+  let items=D.td.items.map((it,n)=>{let sub=D.subs[it.s],i=sub?sub.tops.findIndex(x=>x.t===it.t):-1;return{it,n,i,done:i>=0&&sub.tops[i].d}}).filter(o=>o.i>=0);
+  let dn=items.filter(o=>o.done).length,rv=D.revs.filter(r=>!r.done&&r.d<=dStr(0)).length,cd=D.subs[D.cur].cards.filter(srDue).length;
+  let h=`<div class="hxCard"><div style="display:flex;justify-content:space-between;align-items:center"><b>${t("tdT")}</b><span style="font-size:12px;color:var(--mut)">${items.length?tf("tdDone",{a:dn,b:items.length}):""}</span></div>`;
+  h+=items.length?items.map(o=>`<div class="row" style="margin-top:6px;padding:8px"><input type="checkbox" class="chk" ${o.done?"checked":""} ${o.it.s!==D.cur?"disabled":""} onchange="tdTick(${o.n})"><span class="${o.done?"dn":""}" style="flex:1;font-size:13px">${esc(o.it.t)}${o.it.s!==D.cur?` <small style="color:var(--mut)">${t("tdOther")}</small>`:""}</span></div>`).join(""):`<div style="font-size:12px;color:var(--mut);margin-top:6px">${t("tdEmpty")}</div>`;
+  if(items.length&&dn===items.length)h+=`<div style="color:var(--grn);font-weight:700;margin-top:8px;font-size:13px">${t("tdAll")}</div>`;
+  h+=`<div class="prow">`+(rv?`<button class="pbtn" onclick="startRevSes()">${tf("tdRev",{n:rv})}</button>`:"")+(cd?`<button class="pbtn" onclick="goTab('cards');startCards()">${tf("tdCards",{n:cd})}</button>`:"")+`</div>`;
+  if(!claimed)h+=`<button class="btn" style="margin-top:8px;background:var(--amb);color:#000" onclick="drClaim()">${tf("drClaim",{n:amt})}</button>`;
+  box.innerHTML=h+`</div>`;
+}
+const _rsT=renderSub;renderSub=function(){_rsT();tdRender()};
+applyLang();tdRender();
+</script>
+<!-- ===== PART 27: STORAGE CARE ===== -->
+<script>
+addL({stWarn:["⚠️ Storage is {n}% full — export a backup now.","⚠️ স্টোরেজ {n}% ভরে গেছে — এখনই ব্যাকআপ এক্সপোর্ট করো।","⚠️ स्टोरेज {n}% भर गया — अभी बैकअप एक्सपोर्ट करो।"]});
+function stPrune(){
+  let lim=dStr(-400),mo=dStr(-430).slice(0,7),rv=dStr(-60);
+  Object.keys(D.act).forEach(k=>{if(k<lim)delete D.act[k]});
+  if(D.sm)Object.keys(D.sm).forEach(k=>{if(k<mo)delete D.sm[k]});
+  D.revs=D.revs.filter(r=>!(r.done&&r.d<rv));
+}
+stPrune();
+const _usS=updStor;updStor=function(){
+  _usS();
+  let el=document.getElementById("storStat"),b=new Blob([localStorage.getItem("st_v3")||""]).size,p=Math.round(b/5242880*100);
+  if(p>=70){el.style.color=p>=90?"var(--red)":"var(--amb)";el.textContent+=" — "+tf("stWarn",{n:p})}else el.style.color="var(--mut)";
+};
+</script>
+<!-- ===== PART 28: TOPICS FROM A SYLLABUS PHOTO ===== -->
+<div id="syMod" class="mod"><div class="mbox"><h3 data-i="syT"></h3><div id="syBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('syMod')"></button></div></div>
+<script>
+addL({
+syBtn:["📷 Syllabus Photo","📷 সিলেবাসের ছবি","📷 सिलेबस फोटो"],
+syT:["📷 Topics from a Photo","📷 ছবি থেকে টপিক","📷 फोटो से टॉपिक"],
+syChoose:["📷 Take / choose a photo of your syllabus or contents page","📷 সিলেবাস বা সূচিপত্রের ছবি তোলো / বেছে নাও","📷 सिलेबस या विषय-सूची की फोटो लो / चुनो"],
+syRead:["Reading the photo...","ছবি পড়া হচ্ছে...","फोटो पढ़ी जा रही है..."],
+syFound:["{n} topics found — untick the ones you don't need","{n}টা টপিক পাওয়া গেছে — যেগুলো লাগবে না সেগুলোর টিক সরাও","{n} टॉपिक मिले — जो नहीं चाहिए उनका टिक हटाओ"],
+syAdd:["Add {n} topics","{n}টা টপিক যোগ করো","{n} टॉपिक जोड़ो"],
+syNone:["No topics found. Try a clearer photo.","কোনো টপিক পাওয়া যায়নি। আরও পরিষ্কার ছবি দাও।","कोई टॉपिक नहीं मिला। साफ़ फोटो दो।"],
+syAdded:["{n} topics added ✓","{n}টা টপিক যোগ হয়েছে ✓","{n} टॉपिक जुड़ गए ✓"]
+});
+let syList=[];
+const sySet=h=>{document.getElementById("syBody").innerHTML=h};
+function syOpen(){
+  openMod("syMod");
+  if(!D.key)return sySet(esc(t("needKey")));
+  sySet(`<label class="btn" style="display:block;text-align:center;cursor:pointer">${t("syChoose")}<input type="file" accept="image/*" style="position:fixed;top:-999px;opacity:0" onchange="syPick(this)"></label>`);
+}
+function syPick(inp){
+  let f=inp.files&&inp.files[0];if(!f)return;
+  sySet("⏳ "+esc(t("syRead")));
+  let r=new FileReader();
+  r.onload=e=>{
+    let im=new Image();
+    im.onload=()=>{
+      let c=document.createElement("canvas"),w=Math.min(1400,im.width),h=Math.round(im.height*(w/im.width));
+      c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+      syRun(c.toDataURL("image/jpeg",0.8).split(",")[1]);
+    };
+    im.onerror=()=>sySet("⚠️ "+esc(t("syNone")));
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(f);inp.value="";
+}
+function syClean(a){
+  let seen={},out=[];
+  (Array.isArray(a)?a:[]).forEach(x=>{
+    let ch="",tx="";
+    if(typeof x==="string")tx=x;else if(x&&typeof x==="object"){tx=x.t||x.topic||x.name||"";ch=x.ch||x.chapter||""}
+    tx=String(tx).replace(/\s+/g," ").trim().slice(0,80);ch=String(ch).replace(/\s+/g," ").trim().slice(0,60);
+    let k=tx.toLowerCase();if(tx&&!seen[k]){seen[k]=1;out.push({t:tx,ch})}
+  });
+  return out.slice(0,60);
+}
+async function syRun(b64){
+  let pr=`This is a photo of a syllabus or table of contents for the subject "${D.cur}". List its study topics. Reply ONLY as a JSON array of objects: [{"ch":"chapter name or empty","t":"short topic name"}]. Keep the original language of the text. No numbering. Max 60.`;
+  let body=JSON.stringify({contents:[{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data:b64}},{text:pr}]}],generationConfig:{responseMimeType:"application/json"}});
+  let err="";
+  for(let m of ["gemini-flash-latest","gemini-3.5-flash-lite"]){
+    try{
+      let r=await gFetch(m,body,40000),j=await r.json().catch(()=>({})),ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+      if(r.ok&&ps){
+        let list;try{list=syClean(JSON.parse(ps.map(p=>p.text||"").join("").replace(/```json|```/g,"").trim()))}catch(e){list=[]}
+        if(list.length)return syShow(list);
+        err=t("syNone");continue;
+      }
+      let msg=(j.error&&j.error.message)||"";
+      if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(msg)))return sySet("⚠️ "+esc(t("gKeyBad")));
+      err=r.status===429?t("gQuota"):t("gFail");
+    }catch(e){
+      if(e&&e.name==="AbortError"){err=t("gSlow");continue}
+      return sySet("⚠️ "+esc(t("gNet")));
+    }
+  }
+  sySet("⚠️ "+esc(err||t("syNone")));
+}
+function syShow(list){
+  syList=list;
+  sySet(`<div style="font-size:12px;color:var(--amb);margin-bottom:6px" id="syCnt"></div><div style="max-height:46vh;overflow-y:auto">`+list.map((o,i)=>`<label class="row" style="margin-top:5px;padding:8px"><input type="checkbox" class="chk" id="syc${i}" checked onchange="syCount()"><span style="font-size:13px">${o.ch?`<small style="color:var(--mut)">${esc(o.ch)} › </small>`:""}${esc(o.t)}</span></label>`).join("")+`</div><button class="btn" id="syAddBtn" style="margin-top:8px" onclick="syAddSel()"></button>`);
+  syCount();
+}
+function syCount(){
+  let n=syList.filter((o,i)=>{let e=document.getElementById("syc"+i);return e&&e.checked}).length;
+  document.getElementById("syCnt").textContent=tf("syFound",{n:syList.length});
+  document.getElementById("syAddBtn").textContent=tf("syAdd",{n});
+}
+function syAddSel(){
+  let s=D.subs[D.cur],have=new Set(s.tops.map(x=>x.t.toLowerCase())),n=0;
+  syList.forEach((o,i)=>{let e=document.getElementById("syc"+i);if(e&&e.checked&&!have.has(o.t.toLowerCase())){s.tops.push({t:o.t,d:false,w:false,doneAt:null,...(o.ch?{ch:o.ch}:{})});have.add(o.t.toLowerCase());n++}});
+  sv();renderSub();closeMod("syMod");showBackToast(tf("syAdded",{n}));
+}
+hxBtn("syBtn",syOpen);applyLang();
+</script>
+<!-- ===== PART 29: DOUBT NOTEBOOK ===== -->
+<div id="dbMod" class="mod"><div class="mbox"><h3 data-i="dbT"></h3><textarea id="dbInp" rows="3" data-ip="dbPh"></textarea><button class="btn" id="dbAskBtn" data-i="dbAsk" onclick="dbAsk()"></button><div id="dbInfo" style="font-size:12px;color:var(--amb);min-height:16px;margin:6px 0"></div><div id="dbList" style="max-height:44vh;overflow-y:auto"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('dbMod')"></button></div></div>
+<script>
+addL({
+dbBtn:["❓ Doubts","❓ সন্দেহের খাতা","❓ संदेह की कॉपी"],
+dbT:["❓ Doubt Notebook","❓ সন্দেহের খাতা","❓ संदेह की कॉपी"],
+dbPh:["Type your doubt (e.g. why is the limit of sin x / x equal to 1?)","তোমার সন্দেহ লেখো (যেমন: sin x / x-এর লিমিট ১ কেন?)","अपना संदेह लिखो (जैसे: sin x / x की लिमिट 1 क्यों?)"],
+dbAsk:["🤖 Ask AI & Save","🤖 AI-কে জিজ্ঞেস করো ও সেভ করো","🤖 AI से पूछो और सेव करो"],
+dbThink:["Thinking...","ভাবছে...","सोच रहा है..."],
+dbEmpty:["No doubts saved yet.","এখনও কোনো সন্দেহ সেভ নেই।","अभी कोई संदेह सेव नहीं।"]
+});
+function dbMig(){if(!Array.isArray(D.dbt))D.dbt=[]}
+dbMig();const _mgB=migrate;migrate=function(){_mgB();dbMig()};
+function dbOpen(){openMod("dbMod");document.getElementById("dbInfo").textContent="";dbRender()}
+function dbRender(){
+  document.getElementById("dbList").innerHTML=D.dbt.length?D.dbt.map((o,i)=>`<div class="cd" style="margin:8px 0;padding:10px"><div style="font-weight:700;font-size:13px">❓ ${esc(o.q)}</div><div style="white-space:pre-wrap;font-size:12px;color:#cbd5e1;margin-top:6px">${esc(o.a)}</div><div style="font-size:10px;color:var(--mut);margin-top:4px">${esc(o.s)} • ${esc(o.d)}</div><div class="prow"><button class="pbtn" onclick="dbNote(${i})">📝</button><button class="pbtn" onclick="dbCard(${i})">🃏</button><button class="pbtn" onclick="dbDel(${i})">🗑</button></div></div>`).join(""):`<div style="font-size:12px;color:var(--mut)">${t("dbEmpty")}</div>`;
+}
+async function dbAsk(){
+  let inp=document.getElementById("dbInp"),q=inp.value.trim(),info=document.getElementById("dbInfo"),btn=document.getElementById("dbAskBtn");
+  if(!q)return;
+  if(!D.key){info.textContent=t("needKey");return}
+  btn.disabled=true;info.textContent="⏳ "+t("dbThink");
+  let sys=`You are a patient CU B.Sc. tutor for ${D.cur}. Answer the student's doubt in at most 120 words, step by step, in plain text. NEVER use LaTeX backslashes; write math like (a/b), x², √, ∫, π. Reply in the same language as the question.`;
+  let body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:q}]}]});
+  let ans="",err="";
+  for(let m of ["gemini-flash-latest","gemini-3.5-flash-lite"]){
+    try{
+      let r=await gFetch(m,body,25000),j=await r.json().catch(()=>({})),ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+      if(r.ok&&ps){let x=ps.map(p=>p.text||"").join("").trim();if(x){ans=x;break}}
+      let msg=(j.error&&j.error.message)||"";
+      if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(msg))){err=t("gKeyBad");break}
+      err=r.status===429?t("gQuota"):t("gFail");
+    }catch(e){if(e&&e.name==="AbortError"){err=t("gSlow");continue}err=t("gNet");break}
+  }
+  btn.disabled=false;
+  if(ans){D.dbt.unshift({q:q.slice(0,300),a:cleanMath(ans).slice(0,3000),s:D.cur,d:dStr(0)});D.dbt=D.dbt.slice(0,100);inp.value="";info.textContent="";sv();dbRender()}
+  else info.textContent="⚠️ "+(err||t("gFail"));
+}
+function dbNote(i){let o=D.dbt[i];if(!o)return;D.subs[D.cur].notes.unshift({txt:"❓ "+o.q+"\n\n"+o.a,tp:"note"});sv();renderNotes();showBackToast(t("savedOk"))}
+function dbCard(i){let o=D.dbt[i];if(!o)return;D.subs[D.cur].cards.push({q:o.q,a:o.a.slice(0,220),rev:false});sv();renderCards();showBackToast(t("cardsOk"))}
+function dbDel(i){D.dbt.splice(i,1);sv();dbRender()}
+hxBtn("dbBtn",dbOpen);applyLang();
+</script>
+<!-- ===== PART 30: CHAPTERS ===== -->
+<style>
+.chHd{display:flex;align-items:center;gap:6px;margin-top:12px;padding:6px 4px;font-weight:700;font-size:13px;color:#93c5fd;border-bottom:1px solid #263248;cursor:pointer}
+.chHd small{color:var(--mut);font-weight:400;margin-left:auto}
+</style>
+<div id="chMod" class="mod"><div class="mbox"><h3 data-i="chT"></h3><div id="chTopic" style="font-size:13px;color:var(--mut);margin-bottom:6px"></div><input id="chInp2" type="text" maxlength="60" data-ip="chPh"><div id="chChips" class="prow" style="margin-top:0"></div><button class="btn" style="margin-top:8px" data-i="bSave" onclick="chSave()"></button><button class="btn out" style="margin-top:6px" data-i="chNone" onclick="chSave(true)"></button><button class="btn out" style="margin-top:6px" data-i="bCancel" onclick="closeMod('chMod')"></button></div></div>
+<script>
+addL({
+chT:["📁 Chapter","📁 অধ্যায়","📁 अध्याय"],
+chPh:["Chapter name (e.g. Unit 1)","অধ্যায়ের নাম (যেমন: ইউনিট ১)","अध्याय का नाम (जैसे: यूनिट 1)"],
+chNone:["Remove from chapter","অধ্যায় থেকে সরাও","अध्याय से हटाओ"],
+chAdd:["Chapter for new topic (optional)","নতুন টপিকের অধ্যায় (ঐচ্ছিক)","नए टॉपिक का अध्याय (वैकल्पिक)"],
+chOther:["Other topics","অন্যান্য টপিক","अन्य टॉपिक"],
+bSave:["Save","সেভ","सेव"]
+});
+function chMig(){if(!D.chCol||typeof D.chCol!=="object")D.chCol={}}
+chMig();const _mgC=migrate;migrate=function(){_mgC();chMig()};
+const chList=()=>[...new Set(D.subs[D.cur].tops.map(x=>x.ch).filter(Boolean))];
+let chIdx=-1;
+(function(){
+  let row=document.getElementById("newTopInp").parentNode,d=document.createElement("input"),dl=document.createElement("datalist");
+  d.id="newChInp";d.type="text";d.maxLength=60;d.setAttribute("data-ip","chAdd");d.setAttribute("list","chDl");d.style.cssText="margin:8px 0 0;font-size:13px";
+  dl.id="chDl";row.after(d);d.after(dl);
+})();
+const _atC=addTop;addTop=function(){
+  let s=D.subs[D.cur],n=s.tops.length;_atC();
+  if(s.tops.length>n){let c=document.getElementById("newChInp").value.trim().slice(0,60);if(c){s.tops[s.tops.length-1].ch=c;sv();renderSub()}}
+};
+function chDecorate(){
+  let s=D.subs[D.cur],box=document.getElementById("topList"),rows=[...box.children].filter(e=>e.classList.contains("row"));
+  document.getElementById("chDl").innerHTML=chList().map(c=>`<option value="${esc(c)}">`).join("");
+  if(!rows.length)return;
+  const idxOf=r=>{let inp=r.querySelector("input"),m=((inp&&inp.getAttribute("onchange"))||"").match(/togTop\((\d+)\)/);return m?+m[1]:-1};
+  rows.forEach(r=>{
+    let i=idxOf(r);if(i<0||r.querySelector(".chBtn"))return;
+    let b=document.createElement("button");b.className="chBtn";b.textContent="📁";b.style.cssText="background:none;border:none;font-size:15px";b.onclick=()=>chOpen(i);
+    r.insertBefore(b,r.lastElementChild);
+  });
+  if(!s.tops.some(x=>x.ch))return;
+  let g=[],map={};
+  rows.forEach(r=>{let i=idxOf(r),c=(s.tops[i]&&s.tops[i].ch)||"";if(!(c in map)){map[c]=[];g.push(c)}map[c].push({r,i})});
+  g.sort((a,b)=>(a===""?1:0)-(b===""?1:0));
+  g.forEach(c=>{
+    let key=D.cur+"|"+c,col=!!D.chCol[key],all=map[c],dn=all.filter(o=>s.tops[o.i].d).length,h=document.createElement("div");
+    h.className="chHd";h.innerHTML=`<span>${col?"▸":"▾"}</span><span>${esc(c||t("chOther"))}</span><small>${dn}/${all.length}</small>`;
+    h.onclick=()=>{D.chCol[key]=!D.chCol[key];sv();renderSub()};
+    box.appendChild(h);
+    all.forEach(o=>{o.r.style.display=col?"none":"";box.appendChild(o.r)});
+  });
+}
+const _rsC=renderSub;renderSub=function(){_rsC();chDecorate()};
+function chOpen(i){
+  let x=D.subs[D.cur].tops[i];if(!x)return;chIdx=i;
+  document.getElementById("chTopic").textContent=x.t;
+  document.getElementById("chInp2").value=x.ch||"";
+  document.getElementById("chChips").innerHTML=chList().map((c,k)=>`<button class="pbtn" style="flex:none;padding:8px 10px" onclick="chPick(${k})">${esc(c)}</button>`).join("");
+  openMod("chMod");
+}
+function chPick(k){document.getElementById("chInp2").value=chList()[k]}
+function chSave(none){
+  let x=D.subs[D.cur].tops[chIdx];if(!x)return closeMod("chMod");
+  let v=none?"":document.getElementById("chInp2").value.trim().slice(0,60);
+  if(v)x.ch=v;else delete x.ch;
+  sv();closeMod("chMod");renderSub();
+}
+applyLang();renderSub();
+</script>
+<!-- ===== PART 31: PAST PAPER QUESTIONS ===== -->
+<div id="ppMod" class="mod"><div class="mbox"><h3 data-i="ppT"></h3><div id="ppBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('ppMod')"></button></div></div>
+<script>
+addL({
+ppBtn:["📚 Past Papers","📚 আগের বছরের প্রশ্ন","📚 पिछले साल के प्रश्न"],
+ppT:["📚 Past Paper Questions","📚 আগের বছরের প্রশ্ন","📚 पिछले साल के प्रश्न"],
+ppName:["Paper name (e.g. CU 2024)","প্রশ্নপত্রের নাম (যেমন: CU 2024)","पेपर का नाम (जैसे: CU 2024)"],
+ppAdd:["📷 Add a paper photo","📷 প্রশ্নপত্রের ছবি যোগ করো","📷 पेपर की फोटो जोड़ो"],
+ppRead:["Reading questions...","প্রশ্ন পড়া হচ্ছে...","प्रश्न पढ़े जा रहे हैं..."],
+ppAdded:["{n} questions added ✓","{n}টা প্রশ্ন যোগ হয়েছে ✓","{n} प्रश्न जुड़ गए ✓"],
+ppNone:["No questions found. Try a clearer photo.","কোনো প্রশ্ন পাওয়া যায়নি। আরও পরিষ্কার ছবি দাও।","कोई प्रश्न नहीं मिला। साफ़ फोटो दो।"],
+ppEmpty:["No questions yet. Add a photo of a past paper.","এখনও কোনো প্রশ্ন নেই। আগের বছরের প্রশ্নপত্রের ছবি যোগ করো।","अभी कोई प्रश्न नहीं। पिछले पेपर की फोटो जोड़ो।"],
+ppAll:["All","সব","सभी"],
+ppAns:["🤖 Model answer","🤖 মডেল উত্তর","🤖 मॉडल उत्तर"],
+ppOther:["Other","অন্যান্য","अन्य"]
+});
+function ppMig(){if(!D.pyq||typeof D.pyq!=="object")D.pyq={}}
+ppMig();const _mgP=migrate;migrate=function(){_mgP();ppMig()};
+const ppSet=h=>{document.getElementById("ppBody").innerHTML=h};
+const ppList=()=>D.pyq[D.cur]||(D.pyq[D.cur]=[]);
+let ppFilt="",ppTps=[];
+async function gTry(body,ms){
+  let err="";
+  for(let m of ["gemini-flash-latest","gemini-3.5-flash-lite"]){
+    try{
+      let r=await gFetch(m,body,ms),j=await r.json().catch(()=>({})),ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+      if(r.ok&&ps){let x=ps.map(p=>p.text||"").join("").trim();if(x)return{ok:x}}
+      let msg=(j.error&&j.error.message)||"";
+      if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(msg)))return{err:t("gKeyBad")};
+      err=r.status===429?t("gQuota"):t("gFail");
+    }catch(e){if(e&&e.name==="AbortError"){err=t("gSlow");continue}return{err:t("gNet")}}
+  }
+  return{err:err||t("gFail")};
+}
+function ppOpen(){openMod("ppMod");ppFilt="";ppRender()}
+function ppRender(msg){
+  let nmEl=document.getElementById("ppNm"),nm=(nmEl&&nmEl.value)||"",L=ppList();
+  ppTps=[...new Set(L.map(x=>x.tp||t("ppOther")))];
+  let h=`<input id="ppNm" type="text" maxlength="40" value="${esc(nm)}" placeholder="${esc(t("ppName"))}"><label class="btn" style="display:block;text-align:center;cursor:pointer">${t("ppAdd")}<input type="file" accept="image/*" style="position:fixed;top:-999px;opacity:0" onchange="ppPick(this)"></label><div id="ppMsg" style="font-size:12px;color:var(--amb);min-height:16px;margin:6px 0">${msg?esc(msg):""}</div>`;
+  if(!L.length)return ppSet(h+`<div style="font-size:12px;color:var(--mut)">${t("ppEmpty")}</div>`);
+  h+=`<div class="prow" style="margin-top:0"><button class="pbtn" style="flex:none;padding:7px 10px;${ppFilt?"":"border-color:var(--pri)"}" onclick="ppF(-1)">${t("ppAll")} (${L.length})</button>`+ppTps.map((tp,i)=>`<button class="pbtn" style="flex:none;padding:7px 10px;${ppFilt===tp?"border-color:var(--pri)":""}" onclick="ppF(${i})">${esc(tp)}</button>`).join("")+`</div><div style="max-height:40vh;overflow-y:auto">`;
+  L.forEach((x,i)=>{
+    if(ppFilt&&(x.tp||t("ppOther"))!==ppFilt)return;
+    h+=`<div class="cd" style="margin:8px 0;padding:10px"><div style="font-size:10px;color:var(--mut)">${esc(x.y||"")}${x.y?" • ":""}${x.m?x.m+"m • ":""}${esc(x.tp||t("ppOther"))}</div><div style="white-space:pre-wrap;font-size:13px;margin-top:4px">${esc(x.q)}</div>${x.a?`<div style="white-space:pre-wrap;font-size:12px;color:#cbd5e1;margin-top:6px;border-top:1px solid #263248;padding-top:6px">${esc(x.a)}</div>`:""}<div class="prow"><button class="pbtn" onclick="ppAns(${i})">${t("ppAns")}</button><button class="pbtn" onclick="ppDel(${i})">🗑</button></div></div>`;
+  });
+  ppSet(h+"</div>");
+}
+function ppF(i){ppFilt=i<0?"":ppTps[i];ppRender()}
+function ppPick(inp){
+  let f=inp.files&&inp.files[0];if(!f)return;
+  document.getElementById("ppMsg").textContent="⏳ "+t("ppRead");
+  let r=new FileReader();
+  r.onload=e=>{
+    let im=new Image();
+    im.onload=()=>{
+      let c=document.createElement("canvas"),w=Math.min(1400,im.width),h=Math.round(im.height*(w/im.width));
+      c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+      ppRun(c.toDataURL("image/jpeg",0.8).split(",")[1]);
+    };
+    im.onerror=()=>ppRender(t("ppNone"));
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(f);inp.value="";
+}
+async function ppRun(b64){
+  if(!D.key)return ppRender(t("needKey"));
+  let nmEl=document.getElementById("ppNm"),nm=((nmEl&&nmEl.value)||"").trim().slice(0,40);
+  let tops=D.subs[D.cur].tops.map(x=>x.t).slice(0,40).join("; ");
+  let pr=`This is a photo of an exam question paper for the subject "${D.cur}". Extract every question. Reply ONLY as a JSON array: [{"q":"full question text","m":marks as a number or 0,"tp":"short topic name${tops?", preferably one of: "+tops:""}"}]. Keep the original language. Max 60 questions.`;
+  let r=await gTry(JSON.stringify({contents:[{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data:b64}},{text:pr}]}],generationConfig:{responseMimeType:"application/json"}}),45000);
+  if(r.err)return ppRender(r.err);
+  let a=[];try{a=JSON.parse(r.ok.replace(/```json|```/g,"").trim())}catch(e){}
+  let L=ppList(),have=new Set(L.map(x=>x.q.toLowerCase())),n=0;
+  (Array.isArray(a)?a:[]).forEach(x=>{
+    let q=String((x&&x.q)||"").replace(/\s+/g," ").trim().slice(0,400),k=q.toLowerCase();
+    if(q.length<6||have.has(k))return;
+    have.add(k);L.push({q,m:Math.max(0,Math.min(100,Math.round(+x.m||0))),tp:String(x.tp||"").trim().slice(0,60),y:nm});n++;
+  });
+  D.pyq[D.cur]=L.slice(-300);sv();
+  ppRender(n?tf("ppAdded",{n}):t("ppNone"));
+}
+async function ppAns(i){
+  let x=ppList()[i];if(!x||x.a)return;
+  if(!D.key)return ppRender(t("needKey"));
+  document.getElementById("ppMsg").textContent="⏳";
+  let sys=`You are a CU B.Sc. tutor for ${D.cur}. Write a model exam answer${x.m?" worth "+x.m+" marks":""} in plain text. NEVER use LaTeX; write math like (a/b), x², √. Be concise and well structured. Reply in the language of the question.`;
+  let r=await gTry(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:x.q}]}]}),30000);
+  if(r.err)return ppRender(r.err);
+  x.a=cleanMath(r.ok).slice(0,2500);sv();ppRender();
+}
+function ppDel(i){ppList().splice(i,1);sv();ppRender()}
+hxBtn("ppBtn",ppOpen);applyLang();
+</script>
+<!-- ===== PART 32: MOCK TEST FROM PAST PAPERS ===== -->
+<div id="mkMod" class="mod"><div class="mbox"><h3 data-i="mkT"></h3><div id="mkBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('mkMod')"></button></div></div>
+<script>
+addL({
+mkT:["⏱ Mock Test","⏱ মক টেস্ট","⏱ मॉक टेस्ट"],
+mkBtn:["⏱ Mock test from these questions","⏱ এই প্রশ্ন থেকে মক টেস্ট","⏱ इन प्रश्नों से मॉक टेस्ट"],
+mkQn:["Questions","প্রশ্ন","प्रश्न"],
+mkMin:["Minutes","মিনিট","मिनट"],
+mkStart:["▶ Start test","▶ টেস্ট শুরু করো","▶ टेस्ट शुरू करो"],
+mkFin:["Finish test","টেস্ট শেষ করো","टेस्ट खत्म करो"],
+mkOk:["✓ Done","✓ পেরেছি","✓ कर लिया"],
+mkPart:["~ Partly","~ আংশিক","~ आंशिक"],
+mkNo:["✗ Couldn't","✗ পারিনি","✗ नहीं हुआ"],
+mkRes:["Your result","তোমার ফলাফল","तुम्हारा नतीजा"],
+mkTime:["Time used","সময় লেগেছে","समय लगा"],
+mkMiss:["To revise","আবার পড়তে হবে","दोबारा पढ़ना है"],
+mkLast:["Last test: {a}%","শেষ টেস্ট: {a}%","पिछला टेस्ट: {a}%"],
+mkWeak:["{n} topics marked weak","{n}টা টপিক দুর্বল দাগ পেয়েছে","{n} टॉपिक कमज़ोर चिह्नित"],
+mkLeft:["Time left","বাকি সময়","बचा समय"]
+});
+function mkMig(){if(!Array.isArray(D.mkh))D.mkh=[]}
+mkMig();const _mgM=migrate;migrate=function(){_mgM();mkMig()};
+let mk=null,mkCnt=10,mkMinSel=30,mkInt=null;
+const mkSet=h=>{document.getElementById("mkBody").innerHTML=h};
+const mkClock=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const _ppR=ppRender;ppRender=function(m){
+  _ppR(m);
+  if(ppList().length){let a=document.getElementById("ppMsg");if(a)a.insertAdjacentHTML("afterend",`<button class="btn out" style="margin-bottom:8px" onclick="mkOpen()">${t("mkBtn")} (${ppList().length})</button>`)}
+};
+function mkOpen(){
+  let n=ppList().length;if(!n)return;
+  mkCnt=Math.min(mkCnt,n);mkSetup();openMod("mkMod");
+}
+function mkSetup(){
+  let n=ppList().length,last=D.mkh[D.mkh.length-1],cn=[...new Set([5,10,15,Math.min(n,20)].filter(x=>x<=n))];
+  if(!cn.includes(mkCnt))mkCnt=cn[cn.length-1];
+  const chip=(v,on,fn)=>`<button class="pbtn" style="flex:none;padding:9px 14px;${on?"border-color:var(--pri);background:var(--card2)":""}" onclick="${fn}(${v})">${v}</button>`;
+  mkSet(`${last?`<div style="font-size:12px;color:var(--amb);margin-bottom:6px">${tf("mkLast",{a:last.p})}</div>`:""}<div style="font-weight:700;margin-top:6px">${t("mkQn")}</div><div class="prow">${cn.map(v=>chip(v,v===mkCnt,"mkSelC")).join("")}</div><div style="font-weight:700;margin-top:10px">${t("mkMin")}</div><div class="prow">${[15,30,45,60,90].map(v=>chip(v,v===mkMinSel,"mkSelM")).join("")}</div><button class="btn" style="margin-top:14px" onclick="mkStart()">${t("mkStart")}</button>`);
+}
+function mkSelC(v){mkCnt=v;mkSetup()}
+function mkSelM(v){mkMinSel=v;mkSetup()}
+function mkStart(){
+  let L=ppList().slice().sort(()=>Math.random()-.5).slice(0,mkCnt);
+  mk={q:L,r:L.map(()=>0),t0:Date.now(),tot:mkMinSel*60,done:false};
+  mkSet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:12px;color:var(--mut)">${t("mkLeft")}</span><b id="mkClock" style="font-size:22px;color:var(--amb)">${mkClock(mk.tot)}</b></div><div style="max-height:52vh;overflow-y:auto">`+
+  L.map((x,i)=>`<div class="cd" style="margin:8px 0;padding:10px"><div style="font-size:10px;color:var(--mut)">#${i+1}${x.m?" • "+x.m+"m":""} • ${esc(x.tp||"")}</div><div style="white-space:pre-wrap;font-size:13px;margin:4px 0">${esc(x.q)}</div><div class="prow">${[[1,"mkOk"],[2,"mkPart"],[3,"mkNo"]].map(a=>`<button class="pbtn" id="mkr${i}_${a[0]}" onclick="mkRate(${i},${a[0]})">${t(a[1])}</button>`).join("")}</div></div>`).join("")+
+  `</div><button class="btn" style="margin-top:8px;background:var(--grn)" onclick="mkFinish()">${t("mkFin")}</button>`);
+  if(mkInt)clearInterval(mkInt);mkInt=setInterval(mkTick,1000);
+}
+function mkRate(i,v){
+  if(!mk||mk.done)return;mk.r[i]=v;
+  [1,2,3].forEach(k=>{let b=document.getElementById("mkr"+i+"_"+k);if(b)b.style.background=k===v?(v===1?"var(--grn)":v===2?"var(--amb)":"var(--red)"):""});
+}
+function mkTick(){
+  if(!mk||mk.done){clearInterval(mkInt);mkInt=null;return}
+  let m=document.getElementById("mkMod");
+  if(m&&!m.classList.contains("open")){clearInterval(mkInt);mkInt=null;mk=null;return}
+  let left=Math.max(0,mk.tot-Math.floor((Date.now()-mk.t0)/1000)),c=document.getElementById("mkClock");
+  if(c)c.textContent=mkClock(left);
+  if(left<=0)mkFinish();
+}
+function mkFinish(){
+  if(!mk||mk.done)return;mk.done=true;clearInterval(mkInt);mkInt=null;
+  let n=mk.q.length,ok=mk.r.filter(v=>v===1).length,pt=mk.r.filter(v=>v===2).length,pct=Math.round((ok+pt/2)/n*100),used=Math.min(mk.tot,Math.floor((Date.now()-mk.t0)/1000)),tops=D.subs[D.cur].tops,marked=new Set();
+  mk.q.forEach((x,i)=>{
+    if(mk.r[i]!==3)return;
+    let tl=(x.tp||"").toLowerCase().trim();if(!tl)return;
+    let tp=tops.find(y=>{let a=y.t.toLowerCase();return a===tl||a.includes(tl)||tl.includes(a)});
+    if(tp&&!tp.w){tp.w=true;marked.add(tp.t)}
+  });
+  D.mkh.push({d:dStr(0),n,p:pct,s:used});D.mkh=D.mkh.slice(-30);sv();
+  let miss=mk.q.map((x,i)=>({x,i})).filter(o=>mk.r[o.i]!==1);
+  mkSet(`<div style="text-align:center"><div style="font-size:12px;color:var(--mut)">${t("mkRes")}</div><div style="font-size:44px;font-weight:800;color:${pct>=60?"var(--grn)":pct>=40?"var(--amb)":"var(--red)"}">${pct}%</div><div style="font-size:13px">✓ ${ok} &nbsp; ~ ${pt} &nbsp; ✗ ${mk.r.filter(v=>v===3).length}</div><div style="font-size:12px;color:var(--mut);margin-top:4px">${t("mkTime")}: ${mkClock(used)}</div></div>`+
+  (marked.size?`<div style="font-size:12px;color:var(--amb);margin-top:8px">${tf("mkWeak",{n:marked.size})}</div>`:"")+
+  (miss.length?`<div style="font-weight:700;margin:12px 0 4px">${t("mkMiss")} (${miss.length})</div><div style="max-height:30vh;overflow-y:auto">`+miss.map(o=>`<div class="row" style="margin-top:5px;padding:8px;font-size:12px"><span style="flex:1">${esc(o.x.q.slice(0,110))}<br><small style="color:var(--mut)">${esc(o.x.tp||"")}</small></span></div>`).join("")+`</div>`:""));
+  if(marked.size)showBackToast(tf("mkWeak",{n:marked.size}));
+}
+applyLang();
+</script>
+<!-- ===== PART 33: IN-APP DIALOGS (replaces alert) + DELETE MY DATA ===== -->
+<div id="alMod" class="mod" style="z-index:90"><div class="mbox" style="text-align:center"><div id="alTxt" style="white-space:pre-wrap;font-size:15px;margin:6px 0 14px"></div><div id="alBtns" style="display:flex;gap:8px"></div></div></div>
+<script>
+addL({
+alOk:["OK","ঠিক আছে","ठीक है"],
+alYes:["Yes","হ্যাঁ","हाँ"],
+alNo:["No","না","नहीं"],
+dlBtn:["🗑 Delete all my data on this phone","🗑 এই ফোনের সব ডেটা মুছে ফেলো","🗑 इस फ़ोन का सारा डेटा मिटाओ"],
+dlAsk:["Delete ALL your data on this phone (topics, notes, cards, points)? This cannot be undone.","এই ফোনের সব ডেটা (টপিক, নোট, কার্ড, পয়েন্ট) মুছে ফেলবে? এটা ফেরানো যাবে না।","इस फ़ोन का सारा डेटा (टॉपिक, नोट्स, कार्ड, पॉइंट) मिटाना है? यह वापस नहीं आएगा।"],
+dlCloud:["The copy saved online stays until you ask for it to be removed.","অনলাইনে সেভ করা কপি থেকে যাবে, মুছতে আলাদা অনুরোধ করতে হবে।","ऑनलाइन सेव कॉपी रहेगी, हटाने के लिए अलग अनुरोध करना होगा।"]
+});
+let alQ=[],alOn=false,alCur=null;
+function alShow(msg,yn){return new Promise(res=>{alQ.push({msg:String(msg),yn,res});if(!alOn)alNext()})}
+function alNext(){
+  let o=alQ.shift();alCur=o||null;
+  let m=document.getElementById("alMod");
+  if(!o){alOn=false;m.classList.remove("open");return}
+  alOn=true;document.getElementById("alTxt").textContent=o.msg;
+  let b=document.getElementById("alBtns");b.innerHTML="";
+  const mkb=(k,v,cls)=>{let e=document.createElement("button");e.className="btn "+cls;e.textContent=t(k);e.onclick=()=>{o.res(v);alNext()};b.appendChild(e)};
+  if(o.yn){mkb("alNo",false,"out");mkb("alYes",true,"")}else mkb("alOk",true,"");
+  m.classList.add("open");
+}
+window.alert=function(m){alShow(m,false)};
+const askYN=m=>alShow(m,true);
+window.addEventListener("popstate",()=>{
+  if(alOn&&!document.getElementById("alMod").classList.contains("open")){let o=alCur;alCur=null;if(o)o.res(false);alNext()}
+});
+function reloadApp(){location.reload()}
+if(typeof auLogout==="function"){
+  auLogout=async function(){
+    if(!(await askYN(t("auAsk"))))return;
+    if(run)togTimer();
+    if(typeof solveStop==="function")solveStop();
+    if(!(await auPush())&&!(await askYN(t("auNoSave"))))return;
+    auAuth=null;
+    try{localStorage.setItem("st_lang",D.lang);localStorage.removeItem(AU_KEY);localStorage.removeItem("st_v3")}catch(e){}
+    reloadApp();
+  };
+}
+async function dlAll(){
+  let cloud=typeof auAuth!=="undefined"&&auAuth&&auAuth.phone;
+  if(!(await askYN(t("dlAsk")+(cloud?"\n\n"+t("dlCloud"):""))))return;
+  if(run)togTimer();
+  D.onb=false;sv=function(){};
+  try{["st_v3","st_auth","st_try","st_lang"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  reloadApp();
+}
+(function(){
+  let b=document.createElement("button");b.className="btn out";b.style.cssText="margin-top:8px;color:var(--red)";b.setAttribute("data-i","dlBtn");b.textContent=t("dlBtn");b.onclick=dlAll;
+  let box=document.querySelector("#setMod .mbox");box.insertBefore(b,box.lastElementChild);
+})();
+applyLang();
+</script>
+<!-- ===== PART 34: BADGES + SHARE CARD ===== -->
+<div id="bdMod" class="mod"><div class="mbox"><h3 data-i="bdT"></h3><div id="bdBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('bdMod')"></button></div></div>
+<script>
+addL({
+bdBtn:["🏅 Badges","🏅 ব্যাজ","🏅 बैज"],
+bdT:["🏅 Achievements","🏅 অর্জন","🏅 उपलब्धियाँ"],
+bdNew:["🏅 New badge: {n}","🏅 নতুন ব্যাজ: {n}","🏅 नया बैज: {n}"],
+bdShare:["📤 Make my progress card","📤 আমার প্রোগ্রেস কার্ড বানাও","📤 मेरा प्रोग्रेस कार्ड बनाओ"],
+bdHint:["Share it, or take a screenshot.","শেয়ার করো বা স্ক্রিনশট নাও।","शेयर करो या स्क्रीनशॉट लो।"],
+bdLv:["Level {n}","লেভেল {n}","लेवल {n}"]
+});
+const bgDone=()=>Object.values(D.subs).reduce((a,s)=>a+s.tops.filter(x=>x.d).length,0);
+const bgCards=()=>Object.values(D.subs).reduce((a,s)=>a+s.cards.filter(c=>c.rev).length,0);
+const bgBest=()=>Math.max(D.bestStk||0,hxStreak());
+const BG=[
+{id:"h10",i:"⏱️",n:["10 hours studied","১০ ঘণ্টা পড়া","10 घंटे पढ़ाई"],f:()=>(D.heroSec||0)>=36000},
+{id:"h50",i:"⌛",n:["50 hours studied","৫০ ঘণ্টা পড়া","50 घंटे पढ़ाई"],f:()=>(D.heroSec||0)>=180000},
+{id:"h100",i:"👑",n:["100 hours studied","১০০ ঘণ্টা পড়া","100 घंटे पढ़ाई"],f:()=>(D.heroSec||0)>=360000},
+{id:"s3",i:"🔥",n:["3-day streak","৩ দিনের স্ট্রিক","3 दिन की स्ट्रीक"],f:()=>bgBest()>=3},
+{id:"s7",i:"🔥",n:["7-day streak","৭ দিনের স্ট্রিক","7 दिन की स्ट्रीक"],f:()=>bgBest()>=7},
+{id:"s30",i:"🌋",n:["30-day streak","৩০ দিনের স্ট্রিক","30 दिन की स्ट्रीक"],f:()=>bgBest()>=30},
+{id:"q10",i:"🤖",n:["10 quizzes","১০টা কুইজ","10 क्विज़"],f:()=>(D.qzN||0)>=10},
+{id:"q50",i:"🧠",n:["50 quizzes","৫০টা কুইজ","50 क्विज़"],f:()=>(D.qzN||0)>=50},
+{id:"t10",i:"✅",n:["10 topics done","১০টা টপিক শেষ","10 टॉपिक पूरे"],f:()=>bgDone()>=10},
+{id:"t50",i:"📗",n:["50 topics done","৫০টা টপিক শেষ","50 टॉपिक पूरे"],f:()=>bgDone()>=50},
+{id:"t100",i:"🎓",n:["100 topics done","১০০টা টপিক শেষ","100 टॉपिक पूरे"],f:()=>bgDone()>=100},
+{id:"c50",i:"🃏",n:["50 cards reviewed","৫০টা কার্ড রিভিশন","50 कार्ड रिवीज़न"],f:()=>bgCards()>=50},
+{id:"m5",i:"📝",n:["5 mock tests","৫টা মক টেস্ট","5 मॉक टेस्ट"],f:()=>(D.mkh||[]).length>=5}
+];
+const bdName=b=>b.n[{en:0,bn:1,hi:2}[D.lang]||0];
+function bdMig(){if(!D.bdg||typeof D.bdg!=="object")D.bdg={};if(!(D.qzN>=0))D.qzN=0}
+bdMig();const _mgG=migrate;migrate=function(){_mgG();bdMig()};
+function bdCheck(){
+  let first=!D.bdgInit,nw=[];
+  BG.forEach(b=>{if(!D.bdg[b.id]&&b.f()){D.bdg[b.id]=dStr(0);nw.push(b)}});
+  D.bdgInit=true;
+  if(nw.length){sv();if(!first)showBackToast(tf("bdNew",{n:bdName(nw[0])}))}
+}
+const _qnB=qzNext;qzNext=function(){_qnB();if(qz&&qz.i>=qz.q.length&&!qz.cnt){qz.cnt=true;D.qzN=(D.qzN||0)+1;sv();bdCheck()}};
+const _rsB=renderSub;renderSub=function(){_rsB();bdCheck()};
+function bdOpen(){
+  let n=BG.filter(b=>D.bdg[b.id]).length;
+  document.getElementById("bdBody").innerHTML=`<div style="font-size:12px;color:var(--amb);margin-bottom:8px">${n}/${BG.length}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">`+BG.map(b=>{let on=!!D.bdg[b.id];return `<div style="text-align:center;padding:8px 2px;border-radius:12px;background:var(--card2);${on?"border:1px solid var(--amb)":"opacity:.35"}"><div style="font-size:26px">${on?b.i:"🔒"}</div><div style="font-size:10px;margin-top:2px">${esc(bdName(b))}</div></div>`}).join("")+`</div><button class="btn" style="margin-top:10px" onclick="bdShare()">${t("bdShare")}</button><div id="bdImg"></div>`;
+  openMod("bdMod");
+}
+function bdShare(){
+  let c=document.createElement("canvas");c.width=1080;c.height=1350;
+  let g=c.getContext("2d");if(!g)return;
+  let gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,"#17305f");gr.addColorStop(1,"#05070c");g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+  const tx=(s,y,sz,col)=>{g.fillStyle=col;g.font="700 "+sz+"px system-ui,sans-serif";g.textAlign="center";g.fillText(s,540,y)};
+  let lv=typeof heroLevel==="function"?heroLevel():1,hrs=((D.heroSec||0)/3600).toFixed(1),got=BG.filter(b=>D.bdg[b.id]);
+  tx("StudyTrack Pro",120,64,"#fff");
+  const finish=()=>{
+    tx(D.uname||"",700,56,"#fff");tx(tf("bdLv",{n:lv}),780,64,"#facc15");
+    tx("🔥 "+bgBest()+"  •  ⏱ "+hrs+"h  •  🏅 "+got.length,900,54,"#e2e8f0");
+    got.slice(0,8).forEach((b,i)=>{g.font="80px system-ui,sans-serif";g.textAlign="center";g.fillText(b.i,150+(i%4)*260,1060+Math.floor(i/4)*130)});
+    let url=c.toDataURL("image/png");
+    document.getElementById("bdImg").innerHTML=`<img src="${url}" style="width:100%;border-radius:14px;margin-top:10px"><div style="font-size:12px;color:var(--mut);margin-top:6px">${t("bdHint")}</div>`;
+    try{c.toBlob(b=>{if(!b||!navigator.canShare)return;let f=new File([b],"studytrack.png",{type:"image/png"});if(navigator.canShare({files:[f]}))navigator.share({files:[f],text:"StudyTrack Pro"}).catch(()=>{})})}catch(e){}
+  };
+  let im=new Image();
+  im.onload=()=>{g.save();g.beginPath();g.arc(540,380,170,0,7);g.closePath();g.clip();g.drawImage(im,370,210,340,340);g.restore();g.lineWidth=10;g.strokeStyle="#facc15";g.beginPath();g.arc(540,380,170,0,7);g.stroke();finish()};
+  im.onerror=finish;im.src=typeof heroSrc==="function"?heroSrc():"";
+}
+hxBtn("bdBtn",bdOpen);applyLang();bdCheck();
+</script>
+</body>
+</html>
