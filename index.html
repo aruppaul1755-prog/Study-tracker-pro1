@@ -2937,5 +2937,198 @@ const _set=openSet;openSet=function(){_set();status()};
 listen();sync();
 })();
 </script>
+  <!-- ===== PART 36: EXAM MODE ===== -->
+<div id="emMod" class="mod"><div class="mbox"><h3 data-i="emT"></h3><div id="emBody"></div><button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('emMod')"></button></div></div>
+<script>
+addL({
+emT:["🎯 Exam Mode","🎯 পরীক্ষা মোড","🎯 परीक्षा मोड"],
+emBtn:["🎯 Exam Mode","🎯 পরীক্ষা মোড","🎯 परीक्षा मोड"],
+emStartT:["Start Exam Mode","পরীক্ষা মোড চালু করো","परीक्षा मोड शुरू करो"],
+emOpenB:["Open Exam Mode","পরীক্ষা মোড খোলো","परीक्षा मोड खोलो"],
+emSoon:["📣 {n} days to {x} — start Exam Mode?","📣 {x}-এর আর {n} দিন — পরীক্ষা মোড চালু করবে?","📣 {x} में {n} दिन — परीक्षा मोड शुरू करें?"],
+emNoEx:["Add an exam first (Plan tab → Exams & Deadlines).","আগে একটা পরীক্ষা যোগ করো (প্ল্যান ট্যাব → পরীক্ষা ও ডেডলাইন)।","पहले एक परीक्षा जोड़ो (प्लान टैब → परीक्षा और डेडलाइन)।"],
+emPickEx:["Which exam?","কোন পরীক্ষা?","कौन सी परीक्षा?"],
+emSubsT:["Subjects in this exam","এই পরীক্ষার বিষয়","इस परीक्षा के विषय"],
+emHrsT:["Study hours per day","দিনে কত ঘণ্টা পড়বে","रोज़ कितने घंटे पढ़ोगे"],
+emLenT:["Exam length (minutes)","পরীক্ষার সময় (মিনিট)","परीक्षा का समय (मिनट)"],
+emStart:["▶ Start","▶ শুরু করো","▶ शुरू करो"],
+emDay:["{n} days to go","আর {n} দিন","{n} दिन बाकी"],
+emOver:["Exam over","পরীক্ষা শেষ","परीक्षा खत्म"],
+emReady:["Readiness {n}%","প্রস্তুতি {n}%","तैयारी {n}%"],
+emToday:["Today: {n} new topics","আজ: {n}টা নতুন টপিক","आज: {n} नए टॉपिक"],
+emWarn:["⚠️ Not enough hours for this plan — add hours or drop a subject.","⚠️ এই প্ল্যানের জন্য সময় কম — ঘণ্টা বাড়াও বা একটা বিষয় বাদ দাও।","⚠️ इस प्लान के लिए समय कम है — घंटे बढ़ाओ या एक विषय हटाओ।"],
+emM_learn:["Learn new topics and tick them off.","নতুন টপিক পড়ো আর টিক দাও।","नए टॉपिक पढ़ो और टिक करो।"],
+emM_rev:["Revision week — no new topics. Revise, practise, take mock tests.","রিভিশনের সপ্তাহ — নতুন টপিক নয়। রিভিশন, প্র্যাকটিস আর মক টেস্ট।","रिवीज़न का हफ़्ता — नया टॉपिक नहीं। रिवीज़न, प्रैक्टिस और मॉक टेस्ट।"],
+emM_final:["Final push — formulas, hard cards, weak topics.","শেষ ধাক্কা — ফর্মুলা, কঠিন কার্ড, দুর্বল টপিক।","आख़िरी धक्का — फ़ॉर्मूले, कठिन कार्ड, कमज़ोर टॉपिक।"],
+emM_eve:["Tonight: no new topics. Check your bag and sleep early.","আজ রাতে নতুন কিছু নয়। ব্যাগ গুছিয়ে তাড়াতাড়ি ঘুমাও।","आज रात नया कुछ नहीं। बैग देखो और जल्दी सो जाओ।"],
+emM_day:["Exam day — you are ready. Stay calm.","আজ পরীক্ষা — তুমি তৈরি। শান্ত থাকো।","आज परीक्षा — तुम तैयार हो। शांत रहो।"],
+emImp:["🔥 Most asked topics","🔥 সবচেয়ে বেশি আসা টপিক","🔥 सबसे ज़्यादा आने वाले टॉपिक"],
+emQs:["{n} Qs","{n}টা প্রশ্ন","{n} प्रश्न"],
+emRev:["🔁 Revisions ({n})","🔁 রিভিশন ({n})","🔁 रिवीज़न ({n})"],
+emCards:["🃏 Cards ({n})","🃏 কার্ড ({n})","🃏 कार्ड ({n})"],
+emPp:["📚 Past papers","📚 আগের প্রশ্ন","📚 पिछले प्रश्न"],
+emMock:["⏱ Mock test","⏱ মক টেস্ট","⏱ मॉक टेस्ट"],
+emForm:["📐 All formulas","📐 সব ফর্মুলা","📐 सारे फ़ॉर्मूले"],
+emHard:["🃏 Hard cards","🃏 কঠিন কার্ড","🃏 कठिन कार्ड"],
+emQz:["🤖 Quiz","🤖 কুইজ","🤖 क्विज़"],
+emChkT:["✅ Exam-day checklist","✅ পরীক্ষার দিনের তালিকা","✅ परीक्षा के दिन की सूची"],
+emChkAdd:["Add item...","আইটেম যোগ করো...","आइटम जोड़ो..."],
+ck1:["Admit card","অ্যাডমিট কার্ড","एडमिट कार्ड"],
+ck2:["ID card","পরিচয়পত্র","पहचान पत्र"],
+ck3:["Pens & pencils","কলম ও পেনসিল","पेन और पेंसिल"],
+ck4:["Calculator / instruments","ক্যালকুলেটর / জ্যামিতি বক্স","कैलकुलेटर / ज्यामिति बॉक्स"],
+ck5:["Water bottle","জলের বোতল","पानी की बोतल"],
+ck6:["Leave early to reach on time","সময়ে পৌঁছাতে আগে বের হও","समय पर पहुँचने के लिए जल्दी निकलो"],
+emEnd:["🏁 End Exam Mode","🏁 পরীক্ষা মোড শেষ করো","🏁 परीक्षा मोड खत्म करो"],
+emNote:["How did the exam go?","পরীক্ষা কেমন হলো?","परीक्षा कैसी रही?"],
+emSave:["Save & finish","সেভ করে শেষ করো","सेव करके खत्म करो"],
+emBack:["⬅ Back","⬅ ফিরে যাও","⬅ वापस"],
+emNoPp:["Add past paper questions first (📚 Past Papers).","আগে আগের বছরের প্রশ্ন যোগ করো (📚 আগের প্রশ্ন)।","पहले पिछले साल के प्रश्न जोड़ो (📚 पिछले प्रश्न)।"],
+emFormNone:["No formula notes yet (Notes tab → Formula).","এখনও ফর্মুলা নোট নেই (নোট ট্যাবে ফর্মুলা বেছে সেভ করো)।","अभी फ़ॉर्मूला नोट नहीं (नोट्स टैब → फ़ॉर्मूला)।"],
+emDone:["Exam Mode finished. All the best!","পরীক্ষা মোড শেষ। শুভকামনা!","परीक्षा मोड खत्म। शुभकामनाएँ!"]
+});
+function emMig(){
+  if(!D.em||typeof D.em!=="object")D.em={on:false,ex:"",subs:[],hrs:3,len:180,chk:[],log:[]};
+  ["subs","chk","log"].forEach(k=>{if(!Array.isArray(D.em[k]))D.em[k]=[]});
+}
+emMig();const _mgE=migrate;migrate=function(){_mgE();emMig()};
+const emDays=d=>Math.ceil((new Date(d)-new Date(dStr(0)))/864e5);
+const emUp=()=>D.exams.filter(e=>e.d>=dStr(0)).sort((a,b)=>a.d.localeCompare(b.d));
+const emCur=()=>D.exams.find(e=>e.n+"|"+e.d===D.em.ex)||null;
+const emSubs=()=>{let s=D.em.subs.filter(n=>D.subs[n]);return s.length?s:Object.keys(D.subs)};
+const emMatch=(a,b)=>{let x=String(a||"").toLowerCase().trim(),y=String(b||"").toLowerCase().trim();return !!x&&!!y&&(x===y||x.includes(y)||y.includes(x))};
+const emPhase=d=>d<0?"end":d===0?"day":d===1?"eve":d<=3?"final":d<=7?"rev":"learn";
+let emSel={ex:"",subs:[],hrs:3,len:180},emList=[];
+function emReady(){
+  let subs=emSubs(),tot=0,dn=0,p=[];
+  subs.forEach(n=>D.subs[n].tops.forEach(x=>{tot++;if(x.d)dn++}));
+  if(tot)p.push([dn/tot,.5]);
+  let ds=D.revs.filter(r=>subs.includes(r.sub)&&r.d<=dStr(0));
+  if(ds.length)p.push([ds.filter(r=>r.done).length/ds.length,.3]);
+  let mk=(D.mkh||[]).slice(-3);
+  if(mk.length)p.push([mk.reduce((a,x)=>a+x.p,0)/mk.length/100,.2]);
+  let w=p.reduce((a,x)=>a+x[1],0);
+  return w?Math.round(p.reduce((a,x)=>a+x[0]*x[1],0)/w*100):0;
+}
+function emPlan(d){
+  let list=[];
+  emSubs().forEach(n=>D.subs[n].tops.forEach((x,i)=>{if(!x.d)list.push({s:n,i,t:x.t,w:!!x.w})}));
+  list.sort((a,b)=>(b.w?1:0)-(a.w?1:0));
+  let learn=Math.max(0,d-7);
+  return{list,q:learn?Math.ceil(list.length/learn):0,cap:Math.max(1,Math.floor(D.em.hrs*1.5))};
+}
+function emImp(){
+  let out=[];
+  emSubs().forEach(n=>{
+    let m={};((D.pyq&&D.pyq[n])||[]).forEach(q=>{let k=(q.tp||"").trim();if(k)m[k]=(m[k]||0)+1});
+    Object.entries(m).forEach(([k,c])=>{let tp=D.subs[n].tops.find(x=>emMatch(k,x.t));out.push({k,c,done:!!(tp&&tp.d)})});
+  });
+  return out.sort((a,b)=>b.c-a.c).slice(0,6);
+}
+function emOpen(){emRender();openMod("emMod")}
+function emSetup(){
+  let up=emUp().slice(0,5),b=document.getElementById("emBody");
+  if(!up.length){b.innerHTML=`<div style="font-size:13px;color:var(--mut)">${esc(t("emNoEx"))}</div>`;return}
+  if(!up.some(e=>e.n+"|"+e.d===emSel.ex))emSel.ex=up[0].n+"|"+up[0].d;
+  let names=Object.keys(D.subs);
+  if(!emSel.subs.length)emSel.subs=names.slice();
+  const chip=(txt,on,fn)=>`<button class="pbtn" style="flex:none;padding:8px 12px;${on?"border-color:var(--pri);background:var(--card2)":""}" onclick="${fn}">${txt}</button>`;
+  b.innerHTML=`<div style="font-weight:700;margin-bottom:4px">${t("emPickEx")}</div><div class="prow" style="margin-top:0">${up.map((e,i)=>chip(esc(e.n)+" • "+emDays(e.d)+t("dUnit"),e.n+"|"+e.d===emSel.ex,"emSelEx("+i+")")).join("")}</div>`+
+  `<div style="font-weight:700;margin:10px 0 4px">${t("emSubsT")}</div><div class="prow" style="margin-top:0">${names.map((n,i)=>chip(esc(n),emSel.subs.includes(n),"emTogSub("+i+")")).join("")}</div>`+
+  `<div style="font-weight:700;margin:10px 0 4px">${t("emHrsT")}</div><div class="prow" style="margin-top:0">${[2,3,4,6].map(v=>chip(v,v===emSel.hrs,"emHrs("+v+")")).join("")}</div>`+
+  `<div style="font-weight:700;margin:10px 0 4px">${t("emLenT")}</div><div class="prow" style="margin-top:0">${[60,120,180].map(v=>chip(v,v===emSel.len,"emLen("+v+")")).join("")}</div>`+
+  `<button class="btn" style="margin-top:14px" onclick="emStart()">${t("emStart")}</button>`;
+}
+function emSelEx(i){let e=emUp().slice(0,5)[i];if(e)emSel.ex=e.n+"|"+e.d;emSetup()}
+function emTogSub(i){
+  let n=Object.keys(D.subs)[i];if(!n)return;
+  if(emSel.subs.includes(n)){if(emSel.subs.length>1)emSel.subs=emSel.subs.filter(x=>x!==n)}else emSel.subs.push(n);
+  emSetup();
+}
+function emHrs(v){emSel.hrs=v;emSetup()}
+function emLen(v){emSel.len=v;emSetup()}
+function emStart(){
+  let keep=D.em.chk.length?D.em.chk:["ck1","ck2","ck3","ck4","ck5","ck6"].map(k=>({t:t(k),d:false}));
+  D.em={on:true,ex:emSel.ex,subs:emSel.subs.slice(),hrs:emSel.hrs,len:emSel.len,chk:keep.map(x=>({t:x.t,d:false})),log:D.em.log};
+  sv();emRender();emCard();
+}
+function emChkHtml(){
+  return `<div style="font-weight:700;margin:12px 0 4px">${t("emChkT")}</div>`+D.em.chk.map((c,i)=>`<div class="row" style="margin-top:5px;padding:8px"><input type="checkbox" class="chk" ${c.d?"checked":""} onchange="emChk(${i})"><span class="${c.d?"dn":""}" style="flex:1;font-size:13px">${esc(c.t)}</span><button onclick="emChkDel(${i})" style="background:none;border:none;color:var(--red);font-size:17px">×</button></div>`).join("")+`<div style="display:flex;gap:6px;margin-top:6px"><input id="emChkNew" type="text" maxlength="60" placeholder="${esc(t("emChkAdd"))}" style="margin:0"><button class="btn" style="width:auto;padding:0 14px" onclick="emChkAdd()">+</button></div>`;
+}
+function emChk(i){let c=D.em.chk[i];if(c){c.d=!c.d;sv();emRender()}}
+function emChkDel(i){D.em.chk.splice(i,1);sv();emRender()}
+function emChkAdd(){let v=(document.getElementById("emChkNew").value||"").trim().slice(0,60);if(v){D.em.chk.push({t:v,d:false});sv();emRender()}}
+function emTick(k){let o=emList[k];if(!o||o.s!==D.cur)return;togTop(o.i);emRender()}
+function emRender(){
+  let ex=D.em.on?emCur():null,b=document.getElementById("emBody");
+  if(!ex)return emSetup();
+  let d=emDays(ex.d),ph=emPhase(d);
+  if(ph==="end")return emEndUI(ex);
+  let rd=emReady(),pl=emPlan(d),subs=emSubs();
+  let rv=D.revs.filter(r=>!r.done&&r.d<=dStr(0)&&subs.includes(r.sub)).length,cd=(typeof srDue==="function")?D.subs[D.cur].cards.filter(srDue).length:0;
+  let act={learn:["pp","mock","form"],rev:["rev","cards","pp","mock","form"],final:["form","hard","quiz","cards","mock"],eve:["form","hard"],day:["form"]}[ph];
+  const lab={rev:tf("emRev",{n:rv}),cards:tf("emCards",{n:cd}),pp:t("emPp"),mock:t("emMock"),form:t("emForm"),hard:t("emHard"),quiz:t("emQz")};
+  emList=ph==="learn"?pl.list.slice(0,pl.q):[];
+  let h=`<div style="text-align:center"><div style="font-size:12px;color:var(--mut)">${esc(ex.n)}</div><div style="font-size:34px;font-weight:800;color:${d<=3?"var(--red)":"var(--amb)"}">${tf("emDay",{n:d})}</div><div style="font-size:12px;color:var(--grn)">${t("emM_"+ph)}</div></div>`;
+  h+=`<div class="pbar" style="height:12px;margin-top:10px"><div class="pfill" style="width:${rd}%"></div></div><div style="font-size:12px;margin-top:4px">${tf("emReady",{n:rd})}</div>`;
+  h+=`<div class="prow">${act.map(a=>`<button class="pbtn" style="padding:10px 6px" onclick="emGo('${a}')">${lab[a]}</button>`).join("")}</div>`;
+  if(ph==="learn"){
+    h+=`<div style="font-weight:700;margin:12px 0 4px">${tf("emToday",{n:emList.length})}</div>`;
+    if(pl.q>pl.cap)h+=`<div style="font-size:12px;color:var(--red)">${t("emWarn")}</div>`;
+    h+=emList.length?emList.map((o,k)=>`<div class="row" style="margin-top:5px;padding:8px"><input type="checkbox" class="chk" ${o.s!==D.cur?"disabled":""} onchange="emTick(${k})"><span style="flex:1;font-size:13px">${o.w?"⚠️ ":""}${esc(o.t)}${o.s!==D.cur?` <small style="color:var(--mut)">(${esc(o.s)})</small>`:""}</span></div>`).join(""):`<div style="font-size:12px;color:var(--grn)">✓</div>`;
+  }
+  let imp=emImp();
+  if(imp.length)h+=`<div style="font-weight:700;margin:12px 0 4px">${t("emImp")}</div>`+imp.map(o=>`<div class="row" style="margin-top:5px;padding:8px;font-size:13px"><span style="flex:1" class="${o.done?"dn":""}">${esc(o.k)}</span><small style="color:var(--mut)">${tf("emQs",{n:o.c})}</small>${o.done?" ✓":""}</div>`).join("");
+  if(d<=2)h+=emChkHtml();
+  h+=`<button class="btn out" style="margin-top:14px" onclick="emEndUI()">${t("emEnd")}</button>`;
+  b.innerHTML=h;
+}
+function emGo(a){
+  if(a==="form")return emForm();
+  closeMod("emMod");
+  if(a==="rev")startRevSes();
+  else if(a==="cards"){goTab("cards");startCards()}
+  else if(a==="pp"&&typeof ppOpen==="function")ppOpen();
+  else if(a==="mock"){
+    if(typeof mkOpen==="function"&&typeof ppList==="function"&&ppList().length){mkMinSel=D.em.len||90;mkOpen()}
+    else showBackToast(t("emNoPp"));
+  }
+  else if(a==="hard"&&typeof epHard==="function")epHard();
+  else if(a==="quiz"&&typeof qzOpen==="function")qzOpen();
+}
+function emForm(){
+  let b=document.getElementById("emBody"),h=`<button class="btn out" style="margin-bottom:8px" onclick="emRender()">${t("emBack")}</button>`,n=0;
+  emSubs().forEach(s=>{
+    let f=D.subs[s].notes.filter(x=>x&&x.tp==="formula");if(!f.length)return;n+=f.length;
+    h+=`<div style="font-weight:700;margin:10px 0 4px">${esc(s)}</div>`+f.map(x=>`<div class="row" style="margin-top:5px;padding:8px;white-space:pre-wrap;font-size:12px">${esc(String(x.txt))}</div>`).join("");
+  });
+  b.innerHTML=h+(n?"":`<div style="font-size:12px;color:var(--mut)">${t("emFormNone")}</div>`);
+}
+function emEndUI(ex){
+  ex=ex||emCur();if(!ex)return;
+  let d=emDays(ex.d);
+  document.getElementById("emBody").innerHTML=`<div style="font-weight:700;margin-bottom:6px">${esc(ex.n)}</div><div style="font-size:12px;color:var(--mut);margin-bottom:6px">${t("emNote")}</div><textarea id="emNote" rows="3"></textarea><button class="btn" onclick="emSaveEnd()">${t("emSave")}</button>${d>=0?`<button class="btn out" style="margin-top:6px" onclick="emRender()">${t("emBack")}</button>`:""}`;
+}
+function emSaveEnd(){
+  let ex=emCur(),note=((document.getElementById("emNote")||{}).value||"").trim().slice(0,400);
+  if(ex){D.em.log.push({n:ex.n,d:ex.d,r:emReady(),note});D.em.log=D.em.log.slice(-20)}
+  D.em.on=false;sv();emCard();closeMod("emMod");showBackToast(t("emDone"));
+}
+(function(){let b=document.createElement("div");b.id="emBox";document.getElementById("hxBox").after(b)})();
+function emCard(){
+  let box=document.getElementById("emBox");if(!box)return;
+  let ex=D.em.on?emCur():null,h="";
+  if(ex){
+    let d=emDays(ex.d);
+    h=`<div class="hxCard" style="border-color:var(--amb)"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎯 ${esc(ex.n)}</b><span style="color:var(--amb);font-weight:800">${d>=0?tf("emDay",{n:d}):t("emOver")}</span></div><div class="pbar" style="margin-top:8px"><div class="pfill" style="width:${emReady()}%"></div></div><button class="btn" style="margin-top:8px;padding:10px" onclick="emOpen()">${t("emOpenB")}</button></div>`;
+  }else{
+    let up=emUp()[0];
+    if(up&&emDays(up.d)<=14)h=`<div class="hxCard"><b>${tf("emSoon",{n:emDays(up.d),x:up.n})}</b><button class="btn" style="margin-top:8px;padding:10px" onclick="emOpen()">${t("emStartT")}</button></div>`;
+  }
+  box.innerHTML=h;
+}
+const _rsE=renderSub;renderSub=function(){_rsE();emCard()};
+hxBtn("emBtn",emOpen);applyLang();emCard();
+</script>
 </body>
 </html>
