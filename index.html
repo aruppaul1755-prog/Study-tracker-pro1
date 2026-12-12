@@ -2795,5 +2795,147 @@ function bdShare(){
 }
 hxBtn("bdBtn",bdOpen);applyLang();bdCheck();
 </script>
+  <!-- ===== PART 35: REAL-TIME SYNC (WEBSITE <-> APP) ===== -->
+<script>
+addL({
+snOn:["🔄 Sync on • last: {t}","🔄 সিঙ্ক চালু • শেষ: {t}","🔄 सिंक चालू • आखिरी: {t}"],
+snOff:["🔄 Sync off — add your mobile number","🔄 সিঙ্ক বন্ধ — মোবাইল নাম্বার যুক্ত করো","🔄 सिंक बंद — मोबाइल नंबर जोड़ो"],
+snErr:["⚠️ Sync failed, will retry","⚠️ সিঙ্ক হয়নি, আবার চেষ্টা হবে","⚠️ सिंक नहीं हुआ, फिर कोशिश होगी"]
+});
+["en","bn","hi"].forEach((l,i)=>I18N[l].auReplace=["This phone's data and your account's data will be combined. Continue?","এই ফোনের ডেটা আর অ্যাকাউন্টের ডেটা একসাথে জোড়া হবে। চালিয়ে যাবে?","इस फ़ोन का डेटा और अकाउंट का डेटा जोड़ा जाएगा। जारी रखें?"][i]);
+(function(){
+const BASE="st_base";
+/* these stay separate on each device */
+const LOCAL=["key","chat","lang","cur","filt","mod","runAt","runSub","runLeft","adCnt"];
+const ADD=["pts","heroSec","sec","m","c","qzN"],MAXK=["heroSeen","bestStk"];
+const isObj=x=>x!==null&&typeof x==="object";
+const eq=(a,b)=>a===b||(isObj(a)&&isObj(b)&&Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>k in b&&eq(a[k],b[k])));
+const itemKey=x=>!isObj(x)?String(x):[x.q,x.txt,x.t,x.n,x.tm,x.tk,x.sub,x.s,typeof x.d==="string"?x.d:"",x.p].join("|");
+function toMap(a){let m=new Map(),seen={};(Array.isArray(a)?a:[]).forEach(x=>{let k=itemKey(x);seen[k]=(seen[k]||0)+1;m.set(k+"#"+seen[k],x)});return m}
+
+/* b = last synced copy, l = this device, r = cloud */
+function merge(b,l,r,first,path=[]){
+  if(l===undefined)return r;
+  if(r===undefined||eq(l,r))return l;
+  if(b!==undefined){if(eq(l,b))return r;if(eq(r,b))return l}
+  if(Array.isArray(l)&&Array.isArray(r)){
+    let B=toMap(b),L=toMap(l),R=toMap(r),out=[];
+    R.forEach((v,k)=>{if(L.has(k))out.push(merge(B.get(k),L.get(k),v,first,path));else if(!B.has(k))out.push(v)});
+    let i=0;L.forEach((v,k)=>{if(!R.has(k)&&!B.has(k))out.splice(Math.min(i,out.length),0,v);i++});
+    return out;
+  }
+  if(isObj(l)&&isObj(r)){
+    let out={};
+    new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{
+      let bv=isObj(b)?b[k]:undefined;
+      if((k in l)&&(k in r))out[k]=merge(bv,l[k],r[k],first,[...path,k]);
+      else if(bv===undefined)out[k]=(k in l)?l[k]:r[k];
+    });
+    return out;
+  }
+  let key=path[path.length-1];
+  if(typeof l==="number"&&typeof r==="number"){
+    if(MAXK.includes(key))return Math.max(l,r);
+    if(ADD.includes(key)||path[0]==="sm")return first?Math.max(l,r):Math.max(0,l+r-(b||0));
+  }
+  if(first&&typeof l==="boolean")return l||r;
+  return r;
+}
+
+/* apply the 3 AM timer reset and monthly points reset before comparing */
+function roll(x){
+  if(!x)return x;
+  let day=getStudyDay();
+  if(x.timerDay&&x.timerDay<day){Object.values(x.subs||{}).forEach(s=>{s.sec=0;s.isBrk=false;s.pRound=1});x.timerDay=day}
+  if(x.ptsMon&&x.ptsMon<mKey()){x.pts=0;x.ptsMon=mKey()}
+  return x;
+}
+const pack=()=>{let c=JSON.parse(JSON.stringify(D));LOCAL.forEach(k=>delete c[k]);return c};
+const ph=()=>(typeof auAuth!=="undefined"&&auAuth&&auAuth.phone)||"";
+const getBase=()=>{try{let x=JSON.parse(localStorage.getItem(BASE));return x&&x.phone===ph()?x.data:undefined}catch(e){}};
+const setBase=d=>{try{localStorage.setItem(BASE,JSON.stringify({phone:ph(),data:d}))}catch(e){localStorage.removeItem(BASE)}};
+const clearBase=()=>localStorage.removeItem(BASE);
+function apply(m){
+  let keep={};LOCAL.forEach(k=>{if(k in D)keep[k]=D[k]});
+  D=Object.assign(JSON.parse(JSON.stringify(m)),keep);
+  migrate();sv();renderAll();
+}
+
+let busy=false,again=false,seen="",lastRun=0,lastOk="",failed=false,es=null,esPh="";
+function status(){
+  let e=document.getElementById("syncStat");
+  if(e)e.textContent=!ph()?t("snOff"):failed?t("snErr"):tf("snOn",{t:lastOk||"..."});
+}
+async function sync(){
+  if(busy){again=true;return}
+  let phone=ph();if(!phone||!D.onb)return;
+  busy=true;lastRun=Date.now();
+  let c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+  try{
+    let url=`${FB_URL}/users/${phone}/sync.json`;
+    let res=await fetch(url,{headers:{"X-Firebase-ETag":"true"},cache:"no-store",signal:c.signal});
+    if(!res.ok)throw 0;
+    let tag=res.headers.get("ETag"),j=await res.json(),remote=j&&j.v?JSON.parse(j.v):null;
+    if(phone!==ph())return;
+    let local=roll(pack());
+    if(remote){
+      roll(remote);let base=roll(getBase()),m=merge(base,local,remote,base===undefined);
+      if(!eq(m,local))apply(m);
+      setBase(remote);
+    }
+    let now=pack();
+    if(!remote||!eq(now,remote)){
+      let p=await fetch(url,{method:"PUT",headers:tag?{"if-match":tag}:{},body:JSON.stringify({v:JSON.stringify(now),ts:Date.now()}),signal:c.signal});
+      if(p.status===412){again=true;return}
+      if(!p.ok)throw 0;
+      setBase(now);
+    }
+    seen=JSON.stringify(now);failed=false;lastOk=new Date().toLocaleTimeString();
+  }catch(e){failed=true}
+  finally{
+    clearTimeout(tm);busy=false;status();
+    if(again){again=false;setTimeout(sync,500)}
+  }
+}
+
+/* live listener: changes from the other device arrive instantly */
+function listen(){
+  let phone=ph();
+  if(es&&esPh===phone&&es.readyState!==2)return;
+  if(es){es.close();es=null}
+  if(!phone||!window.EventSource)return;
+  esPh=phone;es=new EventSource(`${FB_URL}/users/${phone}/sync.json`);
+  es.addEventListener("put",sync);es.addEventListener("patch",sync);
+}
+
+setInterval(()=>{
+  if(document.hidden||!ph()||!D.onb)return;
+  let gap=Date.now()-lastRun;
+  if(gap<(failed?10000:run?15000:1500))return;
+  if(failed||gap>30000||JSON.stringify(pack())!==seen)sync();
+},2000);
+setInterval(()=>{if(!document.hidden)listen()},10000);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){sync()}else{listen();sync()}
+});
+window.addEventListener("online",()=>{listen();sync()});
+
+/* login / restore: combine data instead of losing it */
+let kept=null;
+const _sub=auSubmit;auSubmit=async function(){kept=auLink&&D.onb?pack():null;await _sub()};
+const _done=auDone;auDone=function(p){
+  clearBase();_done(p);
+  if(kept){apply(merge(undefined,kept,pack(),true));kept=null}
+  listen();sync();
+};
+const _imp=impBackup;impBackup=function(inp){clearBase();_imp(inp)};
+if(!ph())clearBase();
+
+let line=document.createElement("div");line.id="syncStat";line.style.cssText="font-size:12px;color:var(--mut);margin-bottom:8px";
+document.getElementById("storStat").after(line);
+const _set=openSet;openSet=function(){_set();status()};
+listen();sync();
+})();
+</script>
 </body>
 </html>
