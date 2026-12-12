@@ -3130,5 +3130,133 @@ function emCard(){
 const _rsE=renderSub;renderSub=function(){_rsE();emCard()};
 hxBtn("emBtn",emOpen);applyLang();emCard();
 </script>
+  <!-- ===== PART 37: EXAM MODE TAB + FULL EXAM INTERFACE ===== -->
+<style>
+.nav button{flex:1;min-width:0;padding:0}
+#emBox,#hxBtns [data-i="emBtn"]{display:none!important}
+body.exam-on{--pri:#d97706;--bg:#120a05;--card:#1f130a;--card2:#2b1a0d}
+body.exam-on #nb-sub,body.exam-on #nb-cal,body.exam-on #nb-gcal{display:none!important}
+body.exam-on .top{border-bottom:2px solid #d97706}
+</style>
+<script>
+addL({emNav:["Exam","পরীক্ষা","परीक्षा"],emAddEx:["➕ Add exam","➕ পরীক্ষা যোগ করো","➕ परीक्षा जोड़ो"]});
+(function(){
+const on=()=>!!(D.em&&D.em.on&&emCur());
+const active=()=>(document.querySelector(".pg.act")||{}).id;
+let view="main",was=false,skipPush=false;
+
+/* new page and new bottom button */
+let pg=document.createElement("div");pg.id="tab-exam";pg.className="pg";
+document.getElementById("tab-sub").after(pg);
+pg.appendChild(document.getElementById("emBody"));
+let nb=document.createElement("button");nb.id="nb-exam";
+nb.innerHTML='<span>🎯</span><i data-i="emNav"></i>';
+nb.onclick=()=>goTab("exam");
+document.querySelector(".nav").appendChild(nb);
+
+const _r=emRender;emRender=function(){
+  view="main";_r();
+  if(!emUp().length&&!on())document.getElementById("emBody").insertAdjacentHTML("beforeend",`<button class="btn" style="margin-top:10px" onclick="goTab('cal')">${t("emAddEx")}</button>`);
+};
+const _f=emForm;emForm=function(){_f();view="form"};
+const _e=emEndUI;emEndUI=function(x){_e(x);view="end"};
+
+/* switch the whole interface */
+function layout(){
+  let now=on();
+  document.body.classList.toggle("exam-on",now);
+  if(now&&!was){was=true;goTab("exam")}
+  else if(!now&&was){was=false;goTab("sub")}
+}
+
+const _go=goTab;goTab=function(tb){
+  if(on()){
+    /* phone back button: press twice to leave the app */
+    if(tb==="sub"&&active()==="tab-exam"){
+      if(Date.now()-lastBackTs>2000){lastBackTs=Date.now();showBackToast(t("backExit"))}else skipPush=true;
+      return;
+    }
+    if(tb==="sub"||tb==="gcal")tb="exam";
+  }
+  _go(tb);
+  if(tb==="exam")emRender();
+};
+const _push=pushNavState;pushNavState=function(){if(skipPush){skipPush=false;return}_push()};
+
+emOpen=function(){goTab("exam")};
+emCard=function(){
+  layout();
+  let f=document.activeElement,typing=f&&f.closest&&f.closest("#emBody")&&/INPUT|TEXTAREA/.test(f.tagName);
+  if(active()==="tab-exam"&&view==="main"&&!typing)emRender();
+};
+
+const _st=emStart;emStart=function(){_st();layout();window.scrollTo(0,0)};
+const _se=emSaveEnd;emSaveEnd=function(){_se();view="main";layout()};
+
+/* tick a topic of any subject from the exam page */
+emTick=function(k){
+  let o=emList[k];if(!o)return;
+  if(o.s!==D.cur){if(run)togTimer();D.cur=o.s;sv();renderAll()}
+  togTop(o.i);emRender();
+};
+const _r2=emRender;emRender=function(){
+  _r2();
+  document.querySelectorAll("#emBody input.chk[disabled]").forEach(e=>{e.disabled=false});
+};
+
+applyLang();
+layout();
+})();
+</script>
+  <!-- ===== PART 38: EXAM REMINDER + NOTIFICATION ===== -->
+<script>
+addL({
+rmOn:["🔔 Turn on notifications","🔔 নোটিফিকেশন চালু করো","🔔 नोटिफ़िकेशन चालू करो"],
+rmOk:["Notifications are on.","নোটিফিকেশন চালু হয়েছে।","नोटिफ़िकेशन चालू हो गए।"],
+rmNo:["Notifications are not available or blocked here.","এখানে নোটিফিকেশন চলে না বা ব্লক করা আছে।","यहाँ नोटिफ़िकेशन उपलब्ध नहीं या ब्लॉक है।"],
+rmBody:["{n} days to {x}. Topics left: {l}","{x}-এর আর {n} দিন। বাকি টপিক: {l}","{x} में {n} दिन। बाकी टॉपिक: {l}"],
+rmDay:["{x} is today. All the best!","আজ {x}। শুভকামনা!","आज {x} है। शुभकामनाएँ!"]
+});
+(function(){
+const HOUR=19; /* notification time: 7 PM */
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+function msg(){
+  let e=emUp()[0];if(!e)return "";
+  let d=emDays(e.d);if(d>14)return "";
+  if(d===0)return tf("rmDay",{x:e.n});
+  let l=0;emSubs().forEach(n=>D.subs[n].tops.forEach(x=>{if(!x.d)l++}));
+  return tf("rmBody",{x:e.n,n:d,l});
+}
+async function send(body){
+  if(!("Notification" in window)||Notification.permission!=="granted")return false;
+  try{
+    let r="serviceWorker" in navigator&&await navigator.serviceWorker.getRegistration();
+    if(r)await r.showNotification("StudyTrack Pro",{body,tag:"exam"});
+    else new Notification("StudyTrack Pro",{body,tag:"exam"});
+    return true;
+  }catch(e){return false}
+}
+const got=k=>localStorage.getItem(k)===dStr(0),mark=k=>localStorage.setItem(k,dStr(0));
+let busy=false;
+async function check(){
+  if(busy||!D.onb)return;
+  let m=msg();if(!m)return;
+  busy=true;
+  if(!document.hidden&&!got("st_remApp")){mark("st_remApp");alert("🎯 "+m)}
+  if(new Date().getHours()>=HOUR&&!got("st_remPush")&&await send(m))mark("st_remPush");
+  busy=false;
+}
+let b=document.createElement("button");b.className="btn out";b.style.marginTop="8px";
+b.setAttribute("data-i","rmOn");
+b.onclick=async()=>{
+  let p="Notification" in window?await Notification.requestPermission():"denied";
+  if(p==="granted"){alert(t("rmOk"));send(msg()||t("rmOk"))}else alert(t("rmNo"));
+};
+let box=document.querySelector("#setMod .mbox");box.insertBefore(b,box.lastElementChild);
+setInterval(check,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+applyLang();setTimeout(check,3000);
+})();
+</script>
 </body>
 </html>
