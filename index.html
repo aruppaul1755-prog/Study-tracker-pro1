@@ -3258,5 +3258,89 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 applyLang();setTimeout(check,3000);
 })();
 </script>
+  <!-- ===== PART 39: AI EXAM COACH + PHOTO/PDF PAPERS ===== -->
+<script>
+addL({
+aqRun:["✨ Analyze and make my plan","✨ বিশ্লেষণ করে প্ল্যান বানাও","✨ विश्लेषण करके प्लान बनाओ"],
+aqWait:["AI is analyzing…","AI বিশ্লেষণ করছে…","AI विश्लेषण कर रहा है…"],
+ppAdd:["📷 Add paper (photo or PDF)","📷 প্রশ্নপত্র যোগ করো (ছবি বা PDF)","📷 पेपर जोड़ो (फोटो या PDF)"],
+aqNote:["🤖 = probable question, not a real past paper. 📄 = from your paper.","🤖 = সম্ভাব্য প্রশ্ন, আসল আগের বছরের নয়। 📄 = তোমার প্রশ্নপত্র থেকে।","🤖 = संभावित प्रश्न, असली पुराना नहीं। 📄 = आपके पेपर से।"],
+aqBad:["Failed. Try again (file max 10 MB).","হয়নি। আবার চেষ্টা করো (ফাইল সর্বোচ্চ ১০ MB)।","नहीं हुआ। फिर कोशिश करें (फ़ाइल अधिकतम 10 MB)।"]
+});
+(function(){
+const mig=()=>{D.aq=D.aq||{};D.aqUni=D.aqUni||"Calcutta University"},_m=migrate;
+mig();migrate=()=>{_m();mig()};
+const box=s=>D.aq[s]||(D.aq[s]={qs:[],plan:[],done:{}});
+const ask=async(parts,ms)=>{
+  let r=await gTry(JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}}),ms);
+  if(r.err)throw r.err;
+  return JSON.parse(r.ok.replace(/```json|```/g,""));
+};
+let busy="",err="",list=[],tried={};
+
+/* exam page follows the selected subject */
+emImp=()=>[];
+const _p=emPlan;emPlan=d=>{let r=_p(d);r.list=r.list.filter(o=>o.s===D.cur);r.q=d>7?Math.ceil(r.list.length/(d-7)):0;return r};
+
+window.aqRun=async()=>{
+  let s=D.cur,ex=emCur();if(busy||!ex)return;
+  if(!D.key){err=t("needKey");return emRender()}
+  busy=s;err="";emRender();
+  let days=Math.max(1,Math.min(14,emDays(ex.d)));
+  try{
+    let j=await ask([{text:`Exam coach. ${D.aqUni}, ${D.ucls}, subject "${s}", exam in ${emDays(ex.d)} days, ${D.em.hrs} hours/day.
+Topics: ${D.subs[s].tops.map(x=>x.t+(x.d?" (done)":x.w?" (weak)":"")).slice(0,60).join("; ")}
+Real past questions:
+${(D.pyq[s]||[]).slice(-60).map(x=>x.q).join("\n")||"none"}
+Reply ONLY as JSON {"q":[{"q":"question","m":marks,"ch":"chapter"}],"plan":["day 1 task"]}: 15 most probable questions for this subject only, and a ${days}-day plan (weak topics first, last day revision). Language of the topics. No LaTeX.`}],60000);
+    let b=box(s);
+    b.qs=j.q.filter(x=>x.q).slice(0,20);
+    b.plan=(j.plan||[]).slice(0,days).map((x,i)=>({t:String(x),d:dStr(i)}));
+    sv();
+  }catch(e){err=typeof e==="string"?e:t("aqBad")}
+  busy="";emRender();
+};
+
+/* past paper: photo or PDF */
+const _pr=ppRender;ppRender=m=>{_pr(m);let i=document.querySelector('#ppBody input[type=file]');if(i)i.accept="image/*,application/pdf"};
+ppPick=inp=>{
+  let f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  if(!D.key)return ppRender(t("needKey"));
+  if(f.size>10485760)return ppRender(t("aqBad"));
+  let s=D.cur,y=document.getElementById("ppNm").value.trim(),r=new FileReader();
+  document.getElementById("ppMsg").textContent="⏳ "+t("ppRead");
+  r.onload=async()=>{
+    try{
+      let a=await ask([{inlineData:{mimeType:f.type||(/\.pdf$/i.test(f.name)?"application/pdf":"image/jpeg"),data:r.result.split(",")[1]}},{text:`Exam paper for "${s}". Extract every question. Reply ONLY as a JSON array [{"q":"question","m":marks or 0,"tp":"short topic"}]. Original language. No LaTeX.`}],120000);
+      let L=D.pyq[s]||[],n=0;
+      a.forEach(x=>{let q=String(x.q||"").trim().slice(0,400);if(q.length>5&&!L.some(o=>o.q===q)){L.push({q,m:+x.m||0,tp:String(x.tp||""),y});n++}});
+      D.pyq[s]=L.slice(-300);sv();ppRender(n?tf("ppAdded",{n}):t("ppNone"));emCard();
+    }catch(e){ppRender(typeof e==="string"?e:t("aqBad"))}
+  };
+  r.readAsDataURL(f);
+};
+
+window.aqTick=i=>{let q=list[i].q,d=box(D.cur).done;if(d[q])delete d[q];else{d[q]=1;logAct(0)}sv();emRender()};
+window.aqDay=i=>{let p=box(D.cur).plan[i];p.done=!p.done;sv();emRender()};
+const row=(on,fn,txt)=>`<div class="row" style="margin-top:5px;padding:8px"><input type="checkbox" class="chk" ${on?"checked":""} onchange="${fn}"><span class="${on?"dn":""}" style="flex:1;font-size:13px">${txt}</span></div>`;
+
+const _r=emRender;emRender=()=>{
+  _r();
+  let end=document.querySelector('#emBody [onclick="emEndUI()"]');if(!end)return;
+  let s=D.cur,b=box(s),real=(D.pyq[s]||[]).map(x=>({q:x.q,m:x.m,real:1}));
+  list=real.concat(b.qs.filter(x=>!real.some(o=>o.q===x.q))).sort((x,y)=>(b.done[x.q]||0)-(b.done[y.q]||0));
+  let d=document.createElement("div");
+  d.innerHTML=`<div style="font-weight:700;margin:14px 0 6px">🤖 ${esc(s)}</div><input type="text" maxlength="80" value="${esc(D.aqUni)}" onchange="D.aqUni=this.value;sv()"><button class="btn" ${busy?"disabled":""} onclick="aqRun()">${t(busy===s?"aqWait":"aqRun")}</button><button class="btn out" style="margin-top:6px" onclick="ppOpen()">${t("ppAdd")}</button><div style="font-size:12px;color:var(--red)">${esc(err)}</div>`+
+    b.plan.map((p,i)=>row(p.done,`aqDay(${i})`,`<small>${p.d.slice(5)}</small> ${esc(p.t)}`)).join("")+
+    (list.length?`<div style="font-weight:700;margin-top:14px">📝 ${list.filter(x=>b.done[x.q]).length}/${list.length}</div><div style="font-size:11px;color:var(--mut)">${t("aqNote")}</div>`:"")+
+    list.map((x,i)=>row(b.done[x.q],`aqTick(${i})`,`${x.real?"📄":"🤖"} ${esc(x.q)}${x.m?` <small>(${esc(x.m)}m)</small>`:""}`)).join("");
+  end.before(d);
+  /* first time for a subject the AI runs by itself */
+  if(D.key&&!busy&&!tried[s]&&!b.qs.length&&document.getElementById("tab-exam").classList.contains("act")){tried[s]=1;setTimeout(aqRun,300)}
+};
+applyLang();
+if(document.getElementById("tab-exam").classList.contains("act"))emRender();
+})();
+</script>
 </body>
 </html>
