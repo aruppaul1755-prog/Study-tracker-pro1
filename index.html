@@ -3342,5 +3342,97 @@ applyLang();
 if(document.getElementById("tab-exam").classList.contains("act"))emRender();
 })();
 </script>
+  <!-- ===== PART 41: SECURE EMAIL LOGIN ===== -->
+<div id="fbGate" class="mod" style="z-index:80"><div class="mbox">
+<h3 data-i="fbT"></h3>
+<input id="fbName" type="text" maxlength="40" data-ip="fbNm">
+<input id="fbMail" type="email" placeholder="Email" autocomplete="email">
+<input id="fbPass" type="password" data-ip="fbPw">
+<div id="fbMsg" style="font-size:12px;color:var(--amb);margin:6px 0"></div>
+<button class="btn" data-i="fbIn" onclick="fbGo('signInWithPassword')"></button>
+<button class="btn out" style="margin-top:6px" data-i="fbUp" onclick="fbGo('signUp')"></button>
+<button class="btn out" style="margin-top:6px" data-i="fbForgot" onclick="fbReset()"></button>
+<button id="fbX" class="btn out" style="margin-top:6px" data-i="bClose" onclick="closeMod('fbGate')"></button>
+</div></div>
+<script>
+(function(){
+const API_KEY="PASTE_WEB_API_KEY_HERE";
+if(API_KEY.startsWith("PASTE"))return;
+addL({
+fbT:["🔐 Secure Login","🔐 নিরাপদ লগইন","🔐 सुरक्षित लॉगिन"],
+fbNm:["Name (new account only)","নাম (শুধু নতুন অ্যাকাউন্টে)","नाम (सिर्फ़ नए अकाउंट के लिए)"],
+fbPw:["Password (8+ characters)","পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)","पासवर्ड (कम से कम 8 अक्षर)"],
+fbIn:["Log In","লগ ইন","लॉग इन"],
+fbUp:["Create new account","নতুন অ্যাকাউন্ট খোলো","नया अकाउंट बनाएँ"],
+fbForgot:["Forgot password?","পাসওয়ার্ড ভুলে গেছ?","पासवर्ड भूल गए?"],
+fbSent:["Reset link sent. Check your email and spam folder.","রিসেট লিংক পাঠানো হয়েছে। ইমেল ও স্প্যাম ফোল্ডার দেখো।","रीसेट लिंक भेज दिया। ईमेल और स्पैम देखें।"],
+fbBad:["Wrong email or password.","ইমেল বা পাসওয়ার্ড ভুল।","ईमेल या पासवर्ड गलत।"],
+fbHas:["This email already has an account. Log in.","এই ইমেলে অ্যাকাউন্ট আছে। লগ ইন করো।","इस ईमेल का अकाउंट है। लॉग इन करें।"],
+fbErr:["Failed. Check email, password and internet.","হয়নি। ইমেল, পাসওয়ার্ড আর ইন্টারনেট দেখো।","नहीं हुआ। ईमेल, पासवर्ड और इंटरनेट देखें।"]
+});
+const $=id=>document.getElementById(id),_fetch=window.fetch.bind(window),_ES=window.EventSource,ROOT=FB_URL+"/users/";
+let S=null;try{S=JSON.parse(localStorage.getItem("st_fb"))}catch(e){}
+if(!auAuth){S=null;localStorage.removeItem("st_fb")}
+const keep=o=>{S=o;localStorage.setItem("st_fb",JSON.stringify(o))};
+const post=async(url,body,form)=>{
+  let r=await _fetch(url+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json"},body:form?new URLSearchParams(body):JSON.stringify(body)}),j=await r.json();
+  if(!r.ok)throw (j.error&&j.error.message)||"ERR";
+  return j;
+};
+const acc=(a,b)=>post("https://identitytoolkit.googleapis.com/v1/accounts:"+a,b);
+async function token(){
+  if(!S)throw "NO_LOGIN";
+  if(Date.now()>S.exp){
+    let j=await post("https://securetoken.googleapis.com/v1/token",{grant_type:"refresh_token",refresh_token:S.ref},true);
+    keep({uid:j.user_id,tok:j.id_token,ref:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000});
+  }
+  return S.tok;
+}
+const move=(u,tk)=>u.replace("/users/","/u/")+"?auth="+tk;
+/* all account data now goes to the private path with a login token */
+window.fetch=async(u,o)=>typeof u==="string"&&u.startsWith(ROOT)?_fetch(move(u,await token()),o):_fetch(u,o);
+if(_ES)window.EventSource=function(u){
+  if(!u.startsWith(ROOT))return new _ES(u);
+  token().catch(()=>{});
+  let e=new _ES(move(u,S?S.tok:""));
+  e.addEventListener("auth_revoked",()=>e.close());
+  return e;
+};
+const msg=k=>{$("fbMsg").textContent=k?t(k):""};
+let busy=false;
+window.fbGo=async mode=>{
+  let email=$("fbMail").value.trim(),password=$("fbPass").value,name=$("fbName").value.trim();
+  if(busy||!email||password.length<(mode==="signUp"?8:1))return msg("fbErr");
+  busy=true;msg("auWait");
+  try{
+    let j=await acc(mode,{email,password,returnSecureToken:true});
+    keep({uid:j.localId,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(j.expiresIn-60)*1000});
+    let rec=await (await fetch(ROOT+j.localId+".json")).json();
+    if(run)togTimer();
+    if(rec&&rec.data&&!D.onb){
+      let x=JSON.parse(rec.data);x.key=D.key;x.lang=D.lang;x.chat=[];D=x;migrate();
+    }
+    D.uname=D.uname||name||(rec&&rec.name)||email.split("@")[0];D.ucls=D.ucls||"Student";D.onb=true;
+    $("fbPass").value="";closeMod("fbGate");msg("");
+    auDone(j.localId);
+  }catch(e){msg(/EMAIL_EXISTS/.test(e)?"fbHas":/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e)?"fbBad":"fbErr")}
+  busy=false;
+};
+window.fbReset=async()=>{
+  let email=$("fbMail").value.trim();if(!email)return msg("fbErr");
+  try{await acc("sendOobCode",{requestType:"PASSWORD_RESET",email});msg("fbSent")}catch(e){msg("fbErr")}
+};
+auOpen=()=>{
+  auClose();closeMod("onbMod");closeMod("setMod");
+  $("fbX").style.display=D.onb?"block":"none";
+  openMod("fbGate");$("fbGate").dataset.lock=D.onb?"":"1";applyLang();
+};
+/* old mobile-number login or no login: ask for email login */
+if(!S&&(auAuth||!D.onb))auOpen();
+/* back button must not skip the first login */
+window.addEventListener("popstate",()=>{if(!D.onb)auOpen()});
+applyLang();
+})();
+</script>
 </body>
 </html>
