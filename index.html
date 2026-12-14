@@ -3434,5 +3434,25 @@ window.addEventListener("popstate",()=>{if(!D.onb)auOpen()});
 applyLang();
 })();
 </script>
+  <!-- ===== PART 43: REMEMBER API KEY ===== -->
+<script>
+(function(){
+const K="st_gkey",saved=()=>localStorage.getItem(K);
+const _sv=sv;sv=function(){
+  if(D.key)localStorage.setItem(K,D.key);else if(saved())D.key=saved();
+  _sv();
+};
+/* clearing the box and saving removes the key */
+const _sk=saveKey;saveKey=function(){
+  if(!document.getElementById("keyInp").value.trim())localStorage.removeItem(K);
+  _sk();
+};
+/* "Delete all my data" removes the key too */
+if(typeof reloadApp==="function"){
+  const _rl=reloadApp;reloadApp=function(){if(!localStorage.getItem("st_lang"))localStorage.removeItem(K);_rl()};
+}
+sv();
+})();
+</script>
 </body>
 </html>
