@@ -3454,5 +3454,180 @@ if(typeof reloadApp==="function"){
 sv();
 })();
 </script>
+  <!-- ===== PART 44: AI CHAPTER FORMULAS + FLASHCARDS ===== -->
+<div id="cgMod" class="mod"><div class="mbox"><h3 data-i="cgT"></h3>
+<select id="cgSel"></select>
+<div class="prow" style="margin-top:0">
+<button class="pbtn" id="cgF" onclick="cgRun('f')" data-i="cgForm"></button>
+<button class="pbtn" id="cgC" onclick="cgRun('c')" data-i="cgCards"></button>
+<button class="pbtn" id="cgB" onclick="cgRun('b')" data-i="cgBoth"></button>
+</div>
+<div id="cgOut" style="font-size:13px;margin-top:10px;white-space:pre-wrap"></div>
+<button class="btn out" style="margin-top:8px" data-i="bClose" onclick="closeMod('cgMod')"></button>
+</div></div>
+<script>
+(function(){
+addL({
+cgT:["🤖 Chapter AI","🤖 চ্যাপ্টার AI","🤖 चैप्टर AI"],
+cgBtn:["🤖 Chapter AI","🤖 চ্যাপ্টার AI","🤖 चैप्टर AI"],
+cgForm:["📐 Formulas","📐 ফর্মুলা","📐 फ़ॉर्मूले"],
+cgCards:["🃏 Flashcards","🃏 ফ্ল্যাশকার্ড","🃏 फ़्लैशकार्ड"],
+cgBoth:["✨ Both","✨ দুটোই","✨ दोनों"],
+cgAll:["All chapters (one by one)","সব চ্যাপ্টার (একে একে)","सभी चैप्टर (एक-एक करके)"],
+cgNone:["Add chapters/topics in this subject first.","আগে এই সাবজেক্টে চ্যাপ্টার/টপিক যোগ করো।","पहले इस विषय में चैप्टर/टॉपिक जोड़ो।"],
+cgBusy:["⏳ Working on: {x}","⏳ চলছে: {x}","⏳ चल रहा है: {x}"],
+cgDone:["Done ✓ {f} formula notes, {c} new cards. Check the Notes and Cards tabs.","হয়েছে ✓ {f}টা ফর্মুলা নোট, {c}টা নতুন কার্ড। নোট আর কার্ড ট্যাবে দেখো।","हो गया ✓ {f} फ़ॉर्मूला नोट, {c} नए कार्ड। नोट्स और कार्ड टैब देखें।"],
+cgWarn:["AI can make mistakes. Check formulas with your book.","AI ভুল করতে পারে। ফর্মুলা বইয়ের সাথে মিলিয়ে নিও।","AI गलती कर सकता है। फ़ॉर्मूले किताब से मिलाओ।"]
+});
+const $=id=>document.getElementById(id);
+let busy=false;
+window.cgOpen=()=>{
+  let tops=D.subs[D.cur].tops;
+  $("cgSel").innerHTML=(tops.length?`<option value="-1">${esc(t("cgAll"))}</option>`:"")+tops.map((x,i)=>`<option value="${i}">${esc(x.t)}</option>`).join("");
+  $("cgOut").textContent=tops.length?t("cgWarn"):t("cgNone");
+  openMod("cgMod");applyLang();
+};
+window.cgRun=async mode=>{
+  if(busy)return;
+  let s=D.cur,tops=D.subs[s].tops,v=+$("cgSel").value;
+  if(!tops.length)return;
+  if(!D.key)return $("cgOut").textContent=t("needKey");
+  let list=v<0?tops.map(x=>x.t):[tops[v].t],nf=0,nc=0,out=$("cgOut");
+  busy=true;
+  for(let ch of list){
+    out.textContent=tf("cgBusy",{x:ch});
+    let want=mode==="f"?'"formulas"':mode==="c"?'"cards"':'"formulas" and "cards"';
+    let r=await gTry(JSON.stringify({contents:[{parts:[{text:`Subject: "${s}" (${D.aqUni||"university"}, ${D.ucls||"student"}). Chapter/topic: "${ch}".
+Reply ONLY as JSON with ${want}: {"formulas":"all important formulas, definitions and key rules of this chapter, one per line, plain text","cards":[{"q":"short question","a":"short answer"}]}. Give 10 to 15 cards, exam-focused. Use the language of the chapter name. No LaTeX, no markdown, write math in plain text like x^2, sqrt(x), a/b.`}]}],generationConfig:{responseMimeType:"application/json"}}),90000);
+    if(r.err){out.textContent=r.err;busy=false;return}
+    try{
+      let j=JSON.parse(r.ok.replace(/```json|```/g,"")),sub=D.subs[s];
+      if(mode!=="c"&&j.formulas){
+        let txt=cleanMath("📐 "+ch+"\n"+(Array.isArray(j.formulas)?j.formulas.join("\n"):String(j.formulas))).slice(0,3000);
+        sub.notes=sub.notes.filter(n=>!(n&&n.tp==="formula"&&String(n.txt).startsWith("📐 "+ch+"\n")));
+        sub.notes.unshift({txt,tp:"formula"});nf++;
+      }
+      if(mode!=="f"&&Array.isArray(j.cards))j.cards.slice(0,15).forEach(c=>{
+        let q=cleanMath(String(c.q||"")).trim().slice(0,250),a=cleanMath(String(c.a||"")).trim().slice(0,400);
+        if(q&&a&&!sub.cards.some(x=>x.q===q)){sub.cards.push({q,a,rev:false});nc++}
+      });
+      sv();renderNotes();renderCards();
+    }catch(e){}
+  }
+  busy=false;out.textContent=tf("cgDone",{f:nf,c:nc})+"\n"+t("cgWarn");
+};
+hxBtn("cgBtn",cgOpen);
+/* also a button in Notes and Cards tabs */
+["tab-notes","tab-cards"].forEach(id=>{
+  let b=document.createElement("button");b.className="btn out";b.style.margin="0 0 10px";b.setAttribute("data-i","cgBtn");b.onclick=cgOpen;
+  let p=$(id);p.insertBefore(b,p.firstChild);
+});
+applyLang();
+})();
+</script>
+  <!-- ===== PART 45: PROPER MATH + FORMATTING IN AI TUTOR ===== -->
+<script>
+(function(){
+const MK="\u0001",KV="0.16.9",CDN="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/"+KV+"/";
+const plainClean=cleanMath;
+/* load KaTeX; if offline the text still shows, just without pretty math */
+let l=document.createElement("link");l.rel="stylesheet";l.href=CDN+"katex.min.css";document.head.appendChild(l);
+let sc=document.createElement("script");sc.src=CDN+"katex.min.js";sc.onload=()=>redraw();document.head.appendChild(sc);
+
+/* ask the AI for LaTeX + markdown in the tutor chat only */
+const _gf=gFetch;gFetch=function(m,body,ms){
+  try{
+    let o=JSON.parse(body),s=o.systemInstruction&&o.systemInstruction.parts[0].text;
+    if(s&&s.indexOf("helpful CU B.Sc. tutor")>-1){
+      o.systemInstruction.parts[0].text=`You are a helpful CU B.Sc. tutor for ${D.cur}. Solve step by step. Write ALL maths in LaTeX: inline as $...$, important equations on their own line as $$...$$. Use \\begin{vmatrix} for determinants, \\begin{pmatrix} for matrices, \\frac, \\sqrt, \\vec{a}, \\hat{i}. Put each step title in **bold**, use short lines, no ### headings. End with the final answer in $$ $$. Reply in the same language as the student's question. Use the earlier conversation for follow-up questions.`;
+      body=JSON.stringify(o);
+    }
+    body=body.split("\\u0001").join("");
+  }catch(e){}
+  return _gf(m,body,ms);
+};
+const _ga=gAsk;gAsk=async function(q,img){let r=await _ga(q,img);return r.indexOf("⚠️")===0?r:MK+r};
+cleanMath=function(s){return String(s).charAt(0)===MK?String(s):plainClean(s)};
+
+function plain(tx){
+  return plainClean(tx.replace(/\*\*/g,"").replace(/^#+\s*/gm,"").replace(/^\s*-{3,}\s*$/gm,"")
+    .replace(/\\begin\{[vp]?matrix\}|\\end\{[vp]?matrix\}/g,"").replace(/\\\\/g,"\n").replace(/&/g," ")
+    .replace(/\\frac(\d)(\d)/g,"$1/$2").replace(/\\left|\\right|\\,|\\;|\\!/g,"").replace(/\\cdot/g,"·").replace(/\\hat\{(\w)\}/g,"$1̂").replace(/\\vec\{(\w)\}/g,"$1⃗"));
+}
+function tex(s,disp){
+  try{if(window.katex)return katex.renderToString(s,{displayMode:disp,throwOnError:false,output:"html"})}catch(e){}
+  return `<code>${esc(plainClean(s))}</code>`;
+}
+function rich(tx){
+  let parts=[],i=0;
+  /* take the maths out first, so markdown never touches it */
+  let s=tx.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+?)\$/g,(m,a,b,c,d)=>{
+    let disp=a!==undefined||b!==undefined;parts.push(tex((a||b||c||d||"").trim(),disp));return "\u0002"+(parts.length-1)+"\u0003";
+  });
+  s=esc(s).replace(/^#{1,6}\s*(.+)$/gm,"<b>$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+    .replace(/^\s*-{3,}\s*$/gm,"<hr style='border:0;border-top:1px solid #334155;margin:6px 0'>")
+    .replace(/^\s*[*-]\s+/gm,"• ");
+  return s.replace(/\u0002(\d+)\u0003/g,(m,n)=>parts[+n]);
+}
+const _ca=chatA;chatA=function(ans){
+  if(String(ans).charAt(0)!==MK)return _ca(ans);
+  let tx=ans.slice(1),enc=encodeURIComponent(plain(tx));
+  return `<div style="margin:6px 0;line-height:1.7;white-space:pre-line"><b>AI:</b> ${rich(tx)}<div style="display:flex;gap:5px;margin-top:5px"><button class="pbtn" data-t="${enc}" onclick="saveAiNote(this)">${t("bSaveNote")}</button><button class="pbtn" data-t="${enc}" onclick="saveAiCards(this)">${t("bAddCards")}</button><button class="pbtn" data-t="${enc}" onclick="spkTxt(decodeURIComponent(this.dataset.t))">🔊</button></div></div>`;
+};
+/* redraw old chat once KaTeX is ready */
+function redraw(){
+  let box=document.getElementById("chatBox");if(!box)return;
+  while(box.children.length>2)box.lastChild.remove();
+  box.insertAdjacentHTML("beforeend",(D.chat||[]).map(m=>m.r==="u"?chatU(m.x):chatA(m.x)).join(""));
+}
+})();
+</script>
+  <!-- ===== PART 46: AI SHORT NOTES + "EVERYTHING" BUTTON (needs PART 44) ===== -->
+<script>
+if(document.getElementById("cgMod")){
+addL({
+cgNote:["📝 Short notes","📝 শর্ট নোট","📝 शॉर्ट नोट"],
+cgAllB:["🚀 Notes + formulas + cards","🚀 নোট + ফর্মুলা + কার্ড","🚀 नोट + फ़ॉर्मूले + कार्ड"]
+});
+(function(){
+const $=id=>document.getElementById(id);
+let row=document.querySelector("#cgMod .prow");
+row.insertAdjacentHTML("afterend",`<div class="prow" style="margin-top:6px"><button class="pbtn" onclick="cgRun('n')" data-i="cgNote"></button><button class="pbtn" onclick="cgRun('a')" data-i="cgAllB"></button></div>`);
+let busy=false;
+window.cgRun=async mode=>{
+  if(busy)return;
+  let s=D.cur,tops=D.subs[s].tops,v=+$("cgSel").value,out=$("cgOut");
+  if(!tops.length)return;
+  if(!D.key)return out.textContent=t("needKey");
+  let wantF=/[fba]/.test(mode),wantC=/[cba]/.test(mode),wantN=/[na]/.test(mode),nf=0,nc=0,nn=0;
+  let list=v<0?tops.map(x=>x.t):[tops[v].t];
+  busy=true;
+  for(let ch of list){
+    out.textContent=tf("cgBusy",{x:ch});
+    let r=await gTry(JSON.stringify({contents:[{parts:[{text:`Subject: "${s}" (${D.aqUni||"university"}, ${D.ucls||"student"}). Chapter/topic: "${ch}".
+Reply ONLY as JSON: {"notes":"short exam-focused revision notes of this chapter: 8 to 12 bullet lines, each starting with '• ', key definitions, theorems, tricks and common mistakes","formulas":"all important formulas and rules, one per line (empty string if this chapter has no formulas)","cards":[{"q":"short question","a":"short answer"}]}. Give 10 to 15 cards. Use the language of the chapter name. No LaTeX, no markdown, write math in plain text like x^2, sqrt(x), a/b.`}]}],generationConfig:{responseMimeType:"application/json"}}),90000);
+    if(r.err){out.textContent=r.err;busy=false;return}
+    try{
+      let j=JSON.parse(r.ok.replace(/```json|```/g,"")),sub=D.subs[s];
+      const put=(tag,body,tp)=>{
+        let head=tag+" "+ch+"\n";
+        sub.notes=sub.notes.filter(n=>!(n&&typeof n==="object"&&n.tp===tp&&String(n.txt).startsWith(head)));
+        sub.notes.unshift({txt:cleanMath(head+(Array.isArray(body)?body.join("\n"):String(body))).slice(0,3000),tp});
+      };
+      if(wantN&&j.notes){put("📝",j.notes,"note");nn++}
+      if(wantF&&j.formulas&&String(j.formulas).trim()){put("📐",j.formulas,"formula");nf++}
+      if(wantC&&Array.isArray(j.cards))j.cards.slice(0,15).forEach(c=>{
+        let q=cleanMath(String(c.q||"")).trim().slice(0,250),a=cleanMath(String(c.a||"")).trim().slice(0,400);
+        if(q&&a&&!sub.cards.some(x=>x.q===q)){sub.cards.push({q,a,rev:false});nc++}
+      });
+      sv();renderNotes();renderCards();
+    }catch(e){}
+  }
+  busy=false;out.textContent=`✓ 📝 ${nn} • 📐 ${nf} • 🃏 ${nc}\n`+t("cgWarn");
+};
+applyLang();
+})();
+}
+</script>
 </body>
 </html>
