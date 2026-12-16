@@ -3629,5 +3629,66 @@ applyLang();
 })();
 }
 </script>
+  <!-- ===== PART 47: BOOK-STYLE MATH IN NOTES, FORMULAS & CARDS ===== -->
+<script>
+(function(){
+const KV="0.16.9",CDN="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/"+KV+"/";
+const redo=()=>{try{renderNotes();renderCards();if(document.getElementById("studyBox").style.display==="block")showCard()}catch(e){}};
+if(!document.querySelector('link[href*="katex"]')){let l=document.createElement("link");l.rel="stylesheet";l.href=CDN+"katex.min.css";document.head.appendChild(l)}
+if(window.katex)setTimeout(redo,0);
+else{let s=document.querySelector('script[src*="katex"]');
+  if(s)s.addEventListener("load",redo);
+  else{s=document.createElement("script");s.src=CDN+"katex.min.js";s.onload=redo;document.head.appendChild(s)}}
+
+/* make Chapter AI write LaTeX (only that prompt) */
+const _gt=gTry;gTry=async function(body,ms){
+  let chap=false;
+  try{
+    let o=JSON.parse(body),p=o.contents[0].parts[0];
+    if(p.text.indexOf("Chapter/topic:")>-1){
+      chap=true;
+      p.text=p.text.replace(/No LaTeX[^.]*\.[^.]*\./,"").replace(/ ?No LaTeX, no markdown[^\n]*/,"")+
+        "\nWrite EVERY mathematical expression in LaTeX inside $...$ (e.g. $\\frac{a}{b}$, $x^{2}$, $\\sqrt{x}$, $\\int_a^b f(x)\\,dx$, $\\vec{a}\\times\\vec{b}$). Put each formula on its own line. Text outside maths is plain, no markdown. Keep JSON valid (escape backslashes).";
+      body=JSON.stringify(o);
+    }
+  }catch(e){}
+  let r=await _gt(body,ms);
+  if(chap){window.__tx=1;setTimeout(()=>{window.__tx=0},0)}
+  return r;
+};
+const _cm=cleanMath;cleanMath=function(s){return window.__tx?String(s):_cm(s)};
+
+function tex(s,d){
+  try{if(window.katex)return katex.renderToString(s.trim(),{displayMode:d,throwOnError:false,output:"html"})}catch(e){}
+  return `<code>${esc(_cm(s))}</code>`;
+}
+function rich(tx){
+  let P=[];
+  let s=String(tx).replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g,(m,a,b)=>{P.push(tex(a!==undefined?a:b,a!==undefined));return "\u0002"+(P.length-1)+"\u0003"});
+  return esc(s).replace(/\u0002(\d+)\u0003/g,(m,n)=>P[+n]);
+}
+window.rich47=rich;
+
+renderNotes=function(){
+  let l=document.getElementById("noteList"),h="";
+  D.subs[D.cur].notes.forEach((n,i)=>{
+    let txt=typeof n==="string"?n:n.txt,isF=n.tp==="formula";
+    h+=`<div class="cd" style="${isF?'border-color:#60a5fa;background:#0f172a':''}"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="bdg" style="background:${isF?'#3b66f5':'#334155'};color:#fff">${isF?t("tagForm"):t("tagNote")}</span><div><button onclick="D.subs[D.cur].notes.splice(${i},1);sv();renderNotes()" style="background:none;border:none;color:var(--red);font-size:16px">🗑</button></div></div><div style="white-space:pre-wrap;font-size:14px;line-height:1.9">${rich(txt)}</div></div>`;
+  });
+  l.innerHTML=h;
+};
+renderCards=function(){
+  let cs=D.subs[D.cur].cards,rv=cs.filter(x=>x.rev).length,h="";
+  document.getElementById("cardCnt").innerText=cs.length;document.getElementById("revCnt").innerText=rv;document.getElementById("dueCnt").innerText=cs.length-rv;
+  cs.forEach((c,i)=>{h+=`<div class="row"><div style="flex:1;font-size:13px"><b>${rich(c.q)}</b><div style="color:var(--mut);font-size:12px">${rich(c.a)}</div></div><button onclick="D.subs[D.cur].cards.splice(${i},1);sv();renderCards()" style="background:none;border:none;color:var(--red);font-size:17px">×</button></div>`});
+  document.getElementById("cardList").innerHTML=h;
+};
+showCard=function(){
+  let c=D.subs[D.cur].cards[cIdx],sb=document.getElementById("studyBox");
+  if(!c){sb.style.display="none";return}
+  sb.innerHTML=`<div style="color:var(--mut);font-size:11px">${tf("cardOf",{a:cIdx+1,b:D.subs[D.cur].cards.length})}</div><h3 style="margin:12px 0;font-size:16px;line-height:1.8">${rich(flip?c.a:c.q)}</h3><button class="btn out" onclick="flip=!flip;showCard()">${t("bFlip")}</button><button class="btn" style="margin-top:6px;background:var(--grn)" onclick="nextCard()">${t("bMarkRev")}</button>`;
+};
+})();
+</script>
 </body>
 </html>
