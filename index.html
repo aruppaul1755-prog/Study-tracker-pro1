@@ -3732,5 +3732,127 @@ window.voiceAsk=function(){
 };
 })();
 </script>
+  <!-- ===== PART 49: AUTO-FIND PREVIOUS YEAR QUESTIONS (needs PART 39) ===== -->
+<script>
+if(typeof aqRun==="function"){
+addL({
+pqBtn:["🔎 Find previous year questions","🔎 আগের বছরের প্রশ্ন নিজে খুঁজে আনো","🔎 पिछले साल के प्रश्न खोजो"],
+pqBusy:["⏳ Searching the web…","⏳ নেটে খুঁজছি…","⏳ वेब पर खोज रहा हूँ…"],
+pqDone:["{n} questions found ✓ (AI found, check with your paper)","{n}টা প্রশ্ন পেলাম ✓ (AI খুঁজেছে, নিজের পেপারের সাথে মিলিয়ে নিও)","{n} प्रश्न मिले ✓ (AI ने खोजे, अपने पेपर से मिलाओ)"],
+pqNone:["Real papers not found online. Add a photo/PDF of a paper.","নেটে আসল প্রশ্নপত্র পাইনি। পেপারের ছবি/PDF দাও।","ऑनलाइन असली पेपर नहीं मिला। पेपर की फोटो/PDF दो।"]
+});
+(function(){
+const mig=()=>{D.pqTry=D.pqTry||{}},_m=migrate;mig();migrate=()=>{_m();mig()};
+let busy=false,msg="",sched=0;
+window.pqRun=async()=>{
+  let s=D.cur,ex=emCur();if(busy)return;
+  if(!D.key){msg=t("needKey");return emRender()}
+  busy=true;msg=t("pqBusy");D.pqTry[s]=1;sv();emRender();
+  try{
+    let p=`Use Google Search. Find REAL previous year question papers of ${D.aqUni||"the university"}, ${D.ucls||""}, subject "${s}"${ex?`, exam "${ex.n}"`:""}. Collect the actual questions from the last 8 years that you really find in search results. Never invent questions. If you find none, return [].
+Reply ONLY as a JSON array, max 40 items: [{"q":"question text","m":marks or 0,"y":"year","tp":"short chapter/topic"}]. Original language of the paper. No LaTeX.`;
+    let r=await gFetch("gemini-flash-latest",JSON.stringify({contents:[{parts:[{text:p}]}],tools:[{google_search:{}}]}),90000),
+        j=await r.json().catch(()=>({})),ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+    if(!r.ok||!ps)throw(r.status===429?t("gQuota"):(r.status===401||r.status===403)?t("gKeyBad"):t("gFail"));
+    let m=ps.map(x=>x.text||"").join("").match(/\[[\s\S]*\]/),a=[];
+    try{a=JSON.parse(m?m[0]:"[]")}catch(e){}
+    let L=D.pyq[s]||[],n=0;
+    a.forEach(x=>{let q=String(x.q||"").trim().slice(0,400);if(q.length>8&&!L.some(o=>o.q===q)){L.push({q,m:+x.m||0,tp:String(x.tp||""),y:String(x.y||"")+" 🔎"});n++}});
+    D.pyq[s]=L.slice(-300);sv();
+    msg=a.length?tf("pqDone",{n:a.length}):t("pqNone");
+  }catch(e){msg=typeof e==="string"?e:t("gNet")}
+  busy=false;emRender();
+};
+const _r=emRender;emRender=()=>{
+  _r();
+  let b=document.querySelector('#emBody [onclick="aqRun()"]');if(!b)return;
+  let d=document.createElement("div");
+  d.innerHTML=`<button class="btn" ${busy?"disabled":""} onclick="pqRun()">${t("pqBtn")}</button><div style="font-size:12px;color:var(--amb);min-height:14px">${esc(msg)}</div>`;
+  b.before(d);
+  let s=D.cur;
+  if(D.key&&!busy&&!sched&&!D.pqTry[s]&&!(D.pyq[s]||[]).length&&document.getElementById("tab-exam").classList.contains("act")){sched=1;setTimeout(()=>{sched=0;if(!D.pqTry[D.cur]&&!(D.pyq[D.cur]||[]).length)pqRun()},2500)}
+};
+applyLang();
+if(document.getElementById("tab-exam").classList.contains("act"))emRender();
+})();
+}
+</script>
+ <!-- ===== PART 50: BOOK-STYLE MATH IN EXAM QUESTIONS (needs PART 39 + 47) ===== -->
+<script>
+if(typeof aqRun==="function"&&window.rich47){
+(function(){
+const INS="Write every mathematical expression in LaTeX inside $...$ (e.g. $\\lim_{x\\to 0}\\frac{1}{x^2}$, $\\int_0^1 x^4(\\log x)^3\\,dx$, $y_{n+2}$); text outside maths stays plain. Escape backslashes so the JSON stays valid.";
+/* new questions (photo/PDF, web search, AI) come in LaTeX */
+const _gf=gFetch;gFetch=function(m,body,ms){
+  try{
+    let o=JSON.parse(body),ch=0;
+    (o.contents||[]).forEach(c=>(c.parts||[]).forEach(p=>{
+      if(p.text&&/Exam coach\.|Exam paper for "|REAL previous year/.test(p.text)&&p.text.indexOf("No LaTeX")>-1){p.text=p.text.replace(/No LaTeX\.?/,INS);ch=1}
+    }));
+    if(ch)body=JSON.stringify(o);
+  }catch(e){}
+  return _gf(m,body,ms);
+};
+/* show $...$ anywhere on screen as real maths */
+const RX=/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/;
+function pass(){
+  if(!window.katex)return;
+  let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    let p=n.parentNode;
+    if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|CODE)$/.test(p.nodeName)||(p.closest&&p.closest(".katex")))return 3;
+    return n.nodeValue.indexOf("$")>-1&&RX.test(n.nodeValue)?1:3;
+  }});
+  let L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(n=>{let s=document.createElement("span");s.innerHTML=rich47(n.nodeValue);n.replaceWith(s)});
+}
+let tm;
+new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(pass,60)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+let k=0,iv=setInterval(()=>{pass();if(window.katex||++k>25)clearInterval(iv)},700);
+
+/* old plain-text questions -> LaTeX (once per subject, or by button) */
+let busy=false,msg="",sched=0;
+const need=s=>[...(D.pyq[s]||[]),...((D.aq[s]&&D.aq[s].qs)||[])].filter(x=>x&&x.q&&x.q.indexOf("$")<0&&/[\^_\\=<>]|sqrt|lim|int |sin|cos|tan|log|->/.test(x.q));
+window.prPretty=async()=>{
+  let s=D.cur;if(busy)return;
+  if(!D.key){msg=t("needKey");return emRender()}
+  busy=true;D.prTry=D.prTry||{};D.prTry[s]=1;sv();
+  let items=need(s),done=0,b=D.aq[s]||{done:{}};
+  try{
+    for(let i=0;i<items.length;i+=12){
+      msg="⏳ "+Math.min(i,items.length)+"/"+items.length;emRender();
+      let part=items.slice(i,i+12);
+      let r=await gTry(JSON.stringify({contents:[{parts:[{text:"Rewrite each of these exam questions so that every mathematical expression is written in LaTeX inside $...$. Keep the wording otherwise identical. Return ONLY a JSON array of strings, same order and same count.\n"+JSON.stringify(part.map(x=>x.q))}]}],generationConfig:{responseMimeType:"application/json"}}),90000);
+      if(r.err)throw r.err;
+      let a=JSON.parse(r.ok.replace(/```json|```/g,""));
+      if(!Array.isArray(a)||a.length!==part.length)continue;
+      part.forEach((x,j)=>{
+        let nw=String(a[j]||"").trim().slice(0,700);
+        if(nw&&nw.indexOf("$")>-1){
+          if(b.done&&b.done[x.q]){b.done[nw]=b.done[x.q];delete b.done[x.q]}
+          x.q=nw;done++;
+        }
+      });
+      sv();
+    }
+    msg=done?"✓ "+done+"টা প্রশ্ন সুন্দর হলো":"কিছু বদলানোর নেই";
+  }catch(e){msg=typeof e==="string"?e:"হয়নি, আবার চেষ্টা করো"}
+  busy=false;emRender();
+};
+const _r=emRender;emRender=()=>{
+  _r();
+  let b=document.querySelector('#emBody [onclick="aqRun()"]');if(!b)return;
+  let s=D.cur,n=need(s).length;
+  if(n||msg){
+    let d=document.createElement("div");
+    d.innerHTML=`${n?`<button class="btn out" style="margin-bottom:6px" ${busy?"disabled":""} onclick="prPretty()">✨ গণিত সুন্দর করো (${n})</button>`:""}<div style="font-size:12px;color:var(--amb);min-height:14px">${esc(msg)}</div>`;
+    b.before(d);
+  }
+  D.prTry=D.prTry||{};
+  if(n&&D.key&&!busy&&!sched&&!D.prTry[s]&&document.getElementById("tab-exam").classList.contains("act")){sched=1;setTimeout(()=>{sched=0;if(!(D.prTry||{})[D.cur]&&need(D.cur).length)prPretty()},4000)}
+};
+if(document.getElementById("tab-exam").classList.contains("act"))emRender();
+})();
+}
+</script> 
 </body>
 </html>
