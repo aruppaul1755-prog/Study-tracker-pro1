@@ -3853,6 +3853,187 @@ const _r=emRender;emRender=()=>{
 if(document.getElementById("tab-exam").classList.contains("act"))emRender();
 })();
 }
+</script>
+  <!-- ===== PART 51: SEMESTER SETUP + AI SYLLABUS + AUTO DAILY ROUTINE + TARGET ===== -->
+<div id="smMod" class="mod"><div class="mbox">
+<h3>🎓 সেমিস্টার / পরীক্ষা সেটআপ</h3>
+<input id="smUni" type="text" maxlength="80" placeholder="ইউনিভার্সিটি / বোর্ড (যেমন: Calcutta University)">
+<input id="smCls" type="text" maxlength="60" placeholder="ক্লাস / সেম (যেমন: B.Sc Maths Hons Sem 1, বা Class 12)">
+<input id="smEx" type="text" maxlength="60" placeholder="পরীক্ষার নাম (যেমন: Sem 1 Exam)">
+<input id="smDate" type="date">
+<textarea id="smSubs" rows="6" placeholder="সাবজেক্ট, প্রতি লাইনে একটা:
+Computer Science
+Mathematics
+CBAC 1
+AEC
+IDC
+নিজের চ্যাপ্টার দিলে এভাবে: Mathematics: Limits, Derivatives, Integration
+(চ্যাপ্টার না দিলে AI নিজে সিলেবাস খুঁজবে)"></textarea>
+<div style="display:flex;gap:8px">
+<div style="flex:1"><div style="font-size:11px;color:var(--mut)">রোজ কত ঘণ্টা</div><input id="smHrs" type="number" min="1" max="16" value="4"></div>
+<div style="flex:1"><div style="font-size:11px;color:var(--mut)">🎯 টার্গেট (%)</div><input id="smTgt" type="number" min="33" max="100" value="75"></div>
+</div>
+<button class="btn" id="smGo" onclick="smSave()">🚀 AI দিয়ে সিলেবাস খুঁজে প্ল্যান বানাও</button>
+<div id="smOut" style="font-size:13px;margin-top:8px;white-space:pre-wrap"></div>
+<button class="btn out" style="margin-top:8px" onclick="closeMod('smMod')">বন্ধ করো</button>
+</div></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let busy=false;
+const subjectsOf=()=>((D.sm&&D.sm.subs)||[]).filter(s=>D.subs[s]);
+const norm=x=>String(x).toLowerCase().replace(/\s+/g," ").trim();
+
+/* ---------- numbers ---------- */
+function stat(){
+  let sm=D.sm,ex=sm.ex,days=emDays(ex.d),st=subjectsOf(),tot=0,dn=0;
+  st.forEach(s=>D.subs[s].tops.forEach(x=>{tot++;if(x.d)dn++}));
+  let elapsed=Math.max(0,Math.round((new Date(dStr(0))-new Date(sm.st))/864e5)),span=Math.max(1,elapsed+days);
+  let rf=sm.tgt>=85?.25:sm.tgt>=70?.2:.15,revD=span>=5?Math.min(10,Math.max(1,Math.round(span*rf))):0;
+  let inRev=days<=revD&&days>=0,studyLeft=Math.max(1,days-revD),studySpan=Math.max(1,span-revD);
+  let rem=tot-dn,q=Math.ceil(rem/studyLeft),cap=Math.max(3,Math.ceil(sm.hrs*2));
+  let exp=Math.round(tot*Math.min(1,elapsed/studySpan));
+  return{days,tot,dn,rem,q,cap,exp,behind:Math.max(0,exp-dn),inRev,revD,studyLeft,pct:tot?Math.round(dn*100/tot):0};
+}
+
+/* ---------- pick topics ---------- */
+function pick(n,rev){
+  let st=subjectsOf(),dayNo=Math.floor(Date.now()/864e5),Q=st.map((s,i)=>{
+    let a=D.subs[s].tops.filter(x=>rev?x.d:!x.d);
+    a=rev?a.sort((x,y)=>(x.doneAt||0)-(y.doneAt||0)):a.sort((x,y)=>(y.w?1:0)-(x.w?1:0));
+    return{s,a:a.map(x=>x.t),k:0,i}
+  }).filter(o=>o.a.length),out=[];
+  while(out.length<n&&Q.some(o=>o.k<o.a.length)){
+    let best=null,bs=-1;
+    Q.forEach(o=>{if(o.k>=o.a.length)return;let sc=(o.a.length-o.k)/(o.k+1)+((o.i+dayNo)%Q.length)/1000;if(sc>bs){bs=sc;best=o}});
+    out.push({s:best.s,t:best.a[best.k++],rev:rev?1:0});
+  }
+  return out;
+}
+const isDone=it=>it.rev?!!it.dn:(()=>{let x=D.subs[it.s]&&D.subs[it.s].tops.find(y=>y.t===it.t);return x?x.d:true})();
+function gen(force){
+  if(!D.sm||!D.sm.ex)return;
+  let td=dStr(0),S=stat();
+  if(S.days<0){D.sm.rt=null;return}
+  if(!force&&D.sm.rt&&D.sm.rt.date===td)return;
+  let keep=force&&D.sm.rt&&D.sm.rt.date===td?D.sm.rt.items.filter(isDone):[],n=S.inRev?S.cap:Math.min(S.cap,Math.max(S.q,Math.min(S.rem,Math.ceil(D.sm.hrs/1.5))));
+  n=Math.max(1,n);
+  let items=S.inRev?pick(n-keep.length,true):pick(Math.max(1,n-keep.length),false);
+  if(!items.length&&!S.inRev)items=pick(n,true);
+  D.sm.rt={date:td,items:keep.concat(items)};sv();
+}
+
+/* ---------- card on home ---------- */
+let card=document.createElement("div");card.id="smCard";
+let ban=$("homeRevBanner");ban.parentNode.insertBefore(card,ban.nextSibling);
+window.smRender=function(){
+  if(!D.sm||!D.sm.ex){card.innerHTML=`<button class="btn out" style="margin:0 0 10px" onclick="smOpen()">🎓 সেমিস্টার সেটআপ: AI সিলেবাস + রোজের রুটিন + টার্গেট</button>`;return}
+  let sm=D.sm,S=stat();
+  if(S.days<0){card.innerHTML=`<div class="cd" style="margin:0 0 10px"><b>🎉 ${esc(sm.ex.n)} শেষ!</b><button class="btn" style="margin-top:8px" onclick="smOpen()">🎓 নতুন সেমিস্টার সেটআপ</button></div>`;return}
+  gen(false);
+  let it=(sm.rt&&sm.rt.items)||[],dn=it.filter(isDone).length;
+  let msg=S.inRev?"🔁 রিভিশন মোড, নতুন কিছু না, আগের পড়া ঝালিয়ে নাও।":S.behind>0?`⚠️ টার্গেটের থেকে ${S.behind}টা টপিক পিছিয়ে, আজ একটু বেশি পড়ো।`:"✅ ঠিক পথে আছো।";
+  let warn=!S.inRev&&S.q>S.cap?`<div style="font-size:11px;color:var(--red)">রোজ ${S.q}টা টপিক লাগবে, ${sm.hrs} ঘণ্টায় কঠিন। ঘণ্টা বাড়াও বা সিলেবাস কমাও।</div>`:"";
+  card.innerHTML=`<div class="cd" style="margin:0 0 10px;border-color:var(--pri)">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>🎓 ${esc(sm.ex.n)}</b><span class="bdg" style="background:${S.days<=7?'var(--red)':'var(--pri)'};color:#fff">${S.days} দিন বাকি</span></div>
+<div style="font-size:12px;color:var(--mut);margin:4px 0">🎯 টার্গেট ${sm.tgt}% • সিলেবাস ${S.dn}/${S.tot} (${S.pct}%) • আজ ${S.inRev?"রিভিশন":it.length+"টা টপিক"}</div>
+<div style="height:7px;background:#1e293b;border-radius:6px;overflow:hidden"><div style="height:100%;width:${S.pct}%;background:var(--grn)"></div></div>
+<div style="font-size:12px;margin:6px 0">${msg}</div>${warn}
+<div style="font-weight:700;margin:8px 0 2px">📅 আজকের রুটিন (${dn}/${it.length})</div>
+${it.map((x,i)=>`<div class="row" style="margin-top:5px;padding:8px"><input type="checkbox" class="chk" ${isDone(x)?"checked":""} onchange="smTick(${i})"><span class="${isDone(x)?"dn":""}" style="flex:1;font-size:13px"><small style="color:var(--amb)">${esc(x.s)}${x.rev?" • রিভিশন":""}</small><br>${esc(x.t)}</span></div>`).join("")||`<div style="font-size:12px;color:var(--mut)">কোনো টপিক বাকি নেই 🎉</div>`}
+<div class="prow"><button class="pbtn" onclick="smRegen()">🔄 রুটিন নতুন করো</button><button class="pbtn" onclick="smOpen()">⚙️ সেটআপ</button></div></div>`;
+};
+window.smTick=i=>{
+  let it=D.sm.rt.items[i];if(!it)return;
+  if(it.rev){it.dn=!it.dn;if(it.dn)logAct(0);sv();smRender();return}
+  let ti=D.subs[it.s].tops.findIndex(x=>x.t===it.t);if(ti<0)return;
+  let c=D.cur;D.cur=it.s;try{togTop(ti)}catch(e){}D.cur=c;sv();renderSub();smRender();
+};
+window.smRegen=()=>{gen(true);smRender()};
+
+/* ---------- setup modal ---------- */
+window.smOpen=()=>{
+  let sm=D.sm||{};
+  $("smUni").value=D.aqUni||"";$("smCls").value=D.ucls&&D.ucls!=="Student"?D.ucls:"";
+  $("smEx").value=sm.ex?sm.ex.n:"";$("smDate").value=sm.ex?sm.ex.d:"";
+  $("smSubs").value=(sm.subs||[]).join("\n");$("smHrs").value=sm.hrs||4;$("smTgt").value=sm.tgt||75;
+  $("smOut").textContent="";openMod("smMod");
+};
+async function findSyl(s){
+  let base=`${D.aqUni||"university"}, ${D.ucls||""}`;
+  let p=`Find the official syllabus (chapters / units / topics) of ${base}, subject "${s}". Reply ONLY a JSON array of 8 to 25 short topic titles in syllabus order, e.g. ["Limit and Continuity","Leibnitz Theorem"]. Titles max 70 characters, plain text, no LaTeX.`;
+  const parse=t=>{let m=String(t).match(/\[[\s\S]*\]/);if(!m)return[];try{return JSON.parse(m[0]).map(x=>String(x).trim().slice(0,80)).filter(Boolean)}catch(e){return[]}};
+  try{
+    let r=await gFetch("gemini-flash-latest",JSON.stringify({contents:[{parts:[{text:"Use Google Search. "+p}]}],tools:[{google_search:{}}]}),90000);
+    if(r.status===401||r.status===403)return{err:t("gKeyBad")};
+    if(r.status===429)return{err:t("gQuota")};
+    let j=await r.json().catch(()=>({})),ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+    if(r.ok&&ps){let a=parse(ps.map(x=>x.text||"").join(""));if(a.length>=3)return{a,src:"web"}}
+  }catch(e){if(!(e&&e.name==="AbortError"))return{err:t("gNet")}}
+  let r2=await gTry(JSON.stringify({contents:[{parts:[{text:p+" If you are not sure, give the standard syllabus usually followed for this course."}]}],generationConfig:{responseMimeType:"application/json"}}),90000);
+  if(r2.err)return{err:r2.err};
+  let a=parse(r2.ok);return a.length?{a,src:"ai"}:{err:t("gFail")};
+}
+window.smSave=async()=>{
+  if(busy)return;
+  let out=$("smOut"),n=$("smEx").value.trim()||"Semester Exam",d=$("smDate").value,raw=$("smSubs").value.trim();
+  if(!d)return out.textContent="⚠️ পরীক্ষার তারিখ দাও।";
+  if(emDays(d)<0)return out.textContent="⚠️ তারিখটা আজকের পরে হতে হবে।";
+  let lines=raw.split("\n");if(lines.length===1&&raw.indexOf(":")<0)lines=raw.split(/[,;]/);
+  let list=[];lines.forEach(l=>{l=l.trim();if(!l)return;let k=l.indexOf(":"),nm=(k<0?l:l.slice(0,k)).trim().slice(0,60),ch=k<0?[]:l.slice(k+1).split(/[,;|]/).map(x=>x.trim()).filter(Boolean);if(nm&&!list.some(o=>norm(o.n)===norm(nm)))list.push({n:nm,ch})});
+  if(!list.length)return out.textContent="⚠️ অন্তত একটা সাবজেক্ট লেখো।";
+  let need=list.filter(o=>!o.ch.length&&(!D.subs[o.n]||D.subs[o.n].tops.length<4));
+  if(need.length&&!D.key)return out.textContent=t("needKey");
+  D.aqUni=$("smUni").value.trim()||D.aqUni||"";D.ucls=$("smCls").value.trim()||D.ucls||"Student";
+  busy=true;$("smGo").disabled=true;
+  let warn=[];
+  for(let o of list){
+    if(!D.subs[o.n])D.subs[o.n]={sec:0,tMin:25,aMin:25,pomo:true,pRound:1,isBrk:false,tops:[],notes:[],cards:[]};
+    let sub=D.subs[o.n],add=o.ch,src="নিজের দেওয়া";
+    if(!add.length&&need.indexOf(o)>-1){
+      out.textContent=`⏳ সিলেবাস খুঁজছি: ${o.n}…`;
+      let r=await findSyl(o.n);
+      if(r.err){warn.push(o.n+": "+r.err);continue}
+      add=r.a;src=r.src==="web"?"নেট থেকে":"AI আন্দাজ";
+    }else if(!add.length)src="আগের চ্যাপ্টার";
+    let c=0;add.forEach(x=>{if(!sub.tops.some(y=>norm(y.t)===norm(x))){sub.tops.push({t:x,d:false,w:false,doneAt:null});c++}});
+    warn.push(`${o.n}: ${c?c+"টা চ্যাপ্টার ("+src+")":src}`);
+  }
+  let hrs=Math.max(1,Math.min(16,+$("smHrs").value||4)),tgt=Math.max(33,Math.min(100,+$("smTgt").value||75));
+  D.sm={ex:{n,d},subs:list.map(o=>o.n),hrs,tgt,st:(D.sm&&D.sm.ex&&D.sm.ex.d===d&&D.sm.st)||dStr(0),rt:null};
+  if(!D.exams.some(e=>e.n===n&&e.d===d))D.exams.push({n,d});
+  D.cur=D.subs[D.cur]?D.cur:list[0].n;
+  sv();gen(true);busy=false;$("smGo").disabled=false;
+  try{renderAll()}catch(e){}smRender();
+  out.textContent="✓ হয়ে গেছে\n"+warn.join("\n")+"\n\nহোম পেজের উপরে আজকের রুটিন দেখো। সিলেবাস নিজে বইয়ের সাথে মিলিয়ে নিও (নেটে/AI-তে ভুল থাকতে পারে)।";
+};
+
+/* ---------- hooks ---------- */
+const _rs=renderSub;renderSub=function(){_rs.apply(this,arguments);try{smRender()}catch(e){}};
+smRender();
+setInterval(()=>{if(D.sm&&D.sm.rt&&D.sm.rt.date!==dStr(0))smRender()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)smRender()});
+})();
+</script>
+ <!-- ===== PART 52: FIX FREE-LIMIT ERROR IN SYLLABUS SEARCH (needs PART 51) ===== -->
+<script>
+(function(){
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let last=0;
+const _gf=gFetch;
+gFetch=async function(m,body,ms){
+  if(String(body).indexOf("official syllabus (chapters")<0)return _gf(m,body,ms);
+  const GAP=window.__gap||6000,WAIT=window.__wait||[20000,40000,60000],o=document.getElementById("smOut");
+  let w=last+GAP-Date.now();if(w>0)await sleep(w);
+  let r;
+  for(let i=0;;i++){
+    last=Date.now();r=await _gf(m,body,ms);last=Date.now();
+    if(r.status!==429||i>=WAIT.length)return r;
+    if(o)o.textContent="⏳ Gemini-র ফ্রি লিমিট, "+Math.round(WAIT[i]/1000)+" সেকেন্ড অপেক্ষা করে আবার চেষ্টা করছি… (বন্ধ কোরো না)";
+    await sleep(WAIT[i]);
+  }
+};
+})();
 </script> 
 </body>
 </html>
